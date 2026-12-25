@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 const PREFIX = 'ro-academy:v1:';
 
@@ -30,8 +30,14 @@ export function removeStored(key) {
 
 export function useStoredState(key, initial) {
   const [value, setValue] = useState(() => loadStored(key, initial));
+  const keyRef = useRef(key);
   useEffect(() => {
+    if (keyRef.current !== key) {
+      keyRef.current = key;
+      setValue(loadStored(key, initial));
+      return;
+    }
     saveStored(key, value);
-  }, [key, value]);
+  }, [key, value]); // eslint-disable-line react-hooks/exhaustive-deps
   return [value, setValue];
 }

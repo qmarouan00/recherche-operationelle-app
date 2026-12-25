@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Topbar from './components/Topbar.jsx';
 import Sidebar from './components/Sidebar.jsx';
 import CoursePanel from './components/CoursePanel.jsx';
@@ -52,7 +52,9 @@ export default function App() {
   const mainRef = useRef(null);
 
   // Le thème doit être appliqué avant les effets des canvas (palette lue dans les variables CSS).
-  document.documentElement.dataset.theme = theme;
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
 
   const progress = useMemo(() => ({
     completed: rawProgress?.completed && typeof rawProgress.completed === 'object' ? rawProgress.completed : {},

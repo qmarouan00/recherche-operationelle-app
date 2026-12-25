@@ -153,10 +153,11 @@ export default function Topbar({
               <button
                 key={m.id}
                 type="button"
+                role="tab"
                 className={mode === m.id ? 'is-active' : ''}
                 onClick={() => onModeChange(m.id)}
                 title={m.title}
-                aria-pressed={mode === m.id}
+                aria-selected={mode === m.id}
               >
                 <Icon size={13} />
                 <span className="hidden lg:inline">{m.label}</span>

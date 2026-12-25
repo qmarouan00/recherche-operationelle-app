@@ -2,7 +2,7 @@
 
 Application web de révision pour le module **Recherche Opérationnelle** (SMI-S5), en français. Elle reprend l'architecture de `java-academy` (barre latérale, panneau de cours, panneau de travail) mais remplace l'IDE par un **atelier interactif** : bloc-notes Markdown, canevas de tracé et calculateurs.
 
-Tout le contenu (définitions, formules, méthodes, exercices et corrigés) est dérivé des supports de cours et TD fournis dans `../prof_resources` :
+Tout le contenu (définitions, formules, méthodes, exercices et corrigés) est dérivé des supports de cours et TD fournis dans `./prof_resources` :
 
 - `RO_01` à `RO_06` (cours),
 - `TD1`, `TD2`, `TD3`, `TD4`,
@@ -16,7 +16,6 @@ Tout le contenu (définitions, formules, méthodes, exercices et corrigés) est 
 Prérequis : Node.js 20+ (ou 22+) et npm.
 
 ```bash
-cd app
 npm install
 npm run dev        # serveur de développement Vite (http://localhost:5173)
 ```
@@ -53,8 +52,8 @@ npm run check      # validation du contenu et des calculs (scripts/validate.mjs)
 | 1. Modélisation & résolution graphique | Ch. 1 — Modélisation en PL (`RO_01`, TD1) · Ch. 2 — Résolution graphique à deux variables (`RO_02`, TD2 A) |
 | 2. Forme standard & simplexe | Ch. 3 — Forme standard et solutions de base réalisables (`RO_03`, TD2 B) · Ch. 4 — Algorithme du simplexe et Grand M (`RO_04`, TD3) |
 | 3. Dualité & écarts complémentaires | Ch. 5 — Dualité (`RO_05`, TD4) · Ch. 6 — Théorème des écarts complémentaires (`RO_05`, TD4) |
-| 4. Programmation en nombres entiers | Ch. 7 — PLNE et Branch and Bound (`RO_06`) |
-| 5. Graphes & examen blanc | Ch. 8 — Graphes : plus courts chemins et arbre couvrant (`TD Graphes`) · Ch. 9 — Examen normal 2025–2026 |
+| 4. Programmation en nombres entiers & graphes | Ch. 7 — PLNE et Branch and Bound (`RO_06`) · Ch. 8 — Graphes : plus courts chemins et arbre couvrant (`TD Graphes`) |
+| 5. Atelier examen & révisions | Ch. 9 — Examen normal 2025–2026 |
 
 Chaque chapitre comporte exactement **trois sections** :
 
@@ -178,7 +177,8 @@ Supprimer ces clés (ou vider le stockage local du site) réinitialise l'applica
 ## Arborescence
 
 ```text
-app/
+./
+├─ prof_resources/          # supports PDF (cours, TD, examen)
 ├─ scripts/
 │  └─ validate.mjs          # contrôles automatiques du contenu et des solveurs
 ├─ src/

@@ -22,7 +22,7 @@ export default function CanvasPanel({ tab, setTab, request, onConsumed, onDispat
               type="button"
               role="tab"
               aria-selected={active === t.id}
-              className={`panel-tab flex-1 !h-10 justify-center ${active === t.id ? 'is-active' : ''}`}
+              className={`panel-tab flex-1 h-10! justify-center ${active === t.id ? 'is-active' : ''}`}
               onClick={() => setTab(t.id)}
               title={t.hint}
             >

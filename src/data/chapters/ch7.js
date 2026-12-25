@@ -25,9 +25,9 @@ On remplace $x_i \in \mathbb{Z}$ (ou $\{0,1\}$) par $x_i \ge 0$ (ou $0 \le x_i \
 
 ## 3. Branch and Bound (maximisation)
 1. Résoudre la relaxation linéaire.
-2. Si la solution est entière : mettre à jour l'incumbent (borne inférieure).
+2. Si la solution est entière : mettre à jour le candidat (borne inférieure).
 3. Sinon choisir une variable fractionnaire $x_k$ et créer deux sous-problèmes : $x_k \le \lfloor x_k' \rfloor$ et $x_k \ge \lceil x_k' \rceil$.
-4. Élaguer un nœud si : infaisable, ou borne supérieure $\le$ incumbent.
+4. Élaguer un nœud si : infaisable, ou borne supérieure $\le$ candidat.
 5. Arrêter quand tous les nœuds sont élagués ou entiers.
 
 ## 4. Mon exercice type
@@ -85,24 +85,24 @@ Une idée naïve consiste à résoudre la relaxation puis à arrondir les compos
 Le **Branch and Bound** (séparation et évaluation) est l’algorithme de référence pour résoudre les PLNE. Il combine deux idées :
 
 - **Branch (séparation)** : si la solution relaxée d’un sous-problème est fractionnaire sur une variable $x_k$, on crée deux sous-problèmes en ajoutant respectivement les contraintes $x_k \le \lfloor x_k' \rfloor$ et $x_k \ge \lceil x_k' \rceil$ (pour une variable binaire, $x_k = 0$ et $x_k = 1$). Toute solution entière doit satisfaire l’une des deux.
-- **Bound (évaluation)** : la relaxation linéaire fournit une borne supérieure (en maximisation) de la meilleure solution entière possible dans ce sous-problème. Si cette borne n’est pas meilleure que la meilleure solution entière déjà trouvée (l’**incumbent**), on peut **élaguer** le nœud sans l’explorer davantage.
+- **Bound (évaluation)** : la relaxation linéaire fournit une borne supérieure (en maximisation) de la meilleure solution entière possible dans ce sous-problème. Si cette borne n’est pas meilleure que la meilleure solution entière déjà trouvée (le **candidat**), on peut **élaguer** le nœud sans l’explorer davantage.
 
 :::methode Algorithme Branch and Bound (maximisation)
 1. Résoudre la relaxation linéaire du problème initial. Si elle est infaisable, le PNE est infaisable.
 2. Choisir un nœud non encore traité (par exemple le plus prometteur, avec la plus grande borne).
 3. Résoudre sa relaxation linéaire :
    - si elle est **infaisable**, élaguer le nœud ;
-   - si sa borne supérieure est **inférieure ou égale** à l’incumbent, élaguer le nœud ;
-   - si la solution est **entière**, mettre à jour l’incumbent et élaguer le nœud ;
+   - si sa borne supérieure est **inférieure ou égale** au candidat, élaguer le nœud ;
+   - si la solution est **entière**, mettre à jour le candidat et élaguer le nœud ;
    - sinon, choisir une variable $x_k$ **fractionnaire** et créer deux fils avec $x_k \le \lfloor x_k' \rfloor$ et $x_k \ge \lceil x_k' \rceil$.
-4. Répéter jusqu’à ce qu’il n’y ait plus de nœud à explorer. L’incumbent est alors la solution optimale du PNE.
+4. Répéter jusqu’à ce qu’il n’y ait plus de nœud à explorer. Le candidat final est alors la solution optimale du PNE.
 :::
 
 :::piege Pièges classiques
 - Oublier d’ajouter les contraintes de **bornes** pour les variables binaires ($0 \le x_i \le 1$) dans la relaxation.
-- Élaguer un nœud dont la borne est égale à l’incumbent : c’est correct **seulement** si l’on cherche une seule solution optimale (on ne trouvera pas mieux ; pour lister tous les optima, il faudrait continuer).
+- Élaguer un nœud dont la borne est égale au candidat : c’est correct **seulement** si l’on cherche une seule solution optimale (on ne trouvera pas mieux ; pour lister tous les optima, il faudrait continuer).
 - Choisir une variable **non fractionnaire** pour brancher : le branchement ne coupe alors aucune solution et ne sert à rien.
-- Oublier de **mettre à jour l’incumbent** lorsqu’on découvre une solution entière réalisable.
+- Oublier de **mettre à jour le candidat** lorsqu’on découvre une solution entière réalisable.
 :::
 `,
   details: String.raw`## Exemple 1 — Le problème du sac à dos (RO_06)
@@ -199,7 +199,7 @@ La contrainte $4x_1 + 2x_2 \le 11$ donne $4(3) = 12 > 11$ : **$P_3$ est infaisab
 
 ### Nœud $P_4$ : $x_1 \le 2$, $x_2 \le 1$
 
-La solution relaxée est $(x_1,x_2) = (2\,;\,1)$ avec $Z = 7$. Elle est **entière** : on met à jour l’incumbent $\underline{Z} = 7$ et on élague $P_4$.
+La solution relaxée est $(x_1,x_2) = (2\,;\,1)$ avec $Z = 7$. Elle est **entière** : on met à jour le candidat $\underline{Z} = 7$ et on élague $P_4$.
 
 ### Nœud $P_5$ : $x_1 \le 2$, $x_2 \ge 2$
 
@@ -209,7 +209,7 @@ $$x_1 \le 1 \quad (P_6) \qquad \text{ou} \qquad x_1 \ge 2 \quad (P_7).$$
 
 ### Nœuds $P_6$ et $P_7$
 
-- $P_6$ : $x_1 \le 1$, $x_2 \ge 2$. La solution relaxée est $(1\,;\,7/2)$ avec $Z = 3 + 3{,}5 = 13/2 = 6{,}5$. Sa borne $6{,}5$ est **inférieure** à l’incumbent $7$ : on élague (aucune solution entière de $P_6$ ne peut dépasser $6{,}5$).
+- $P_6$ : $x_1 \le 1$, $x_2 \ge 2$. La solution relaxée est $(1\,;\,7/2)$ avec $Z = 3 + 3{,}5 = 13/2 = 6{,}5$. Sa borne $6{,}5$ est **inférieure** au candidat $7$ : on élague (aucune solution entière de $P_6$ ne peut dépasser $6{,}5$).
 - $P_7$ : $x_1 \ge 2$ et $x_1 \le 2$ avec $x_2 \ge 2$. Alors $4x_1 + 2x_2 \ge 8 + 4 = 12 > 11$ : **infaisable**, on élague.
 
 ### Bilan de l’arbre
@@ -219,7 +219,7 @@ $$x_1 \le 1 \quad (P_6) \qquad \text{ou} \qquad x_1 \ge 2 \quad (P_7).$$
 | $P_1$ | aucune | $(11/4\,;\,0)$ | $33/4 = 8{,}25$ | Brancher sur $x_1$ |
 | $P_2$ | $x_1 \le 2$ | $(2\,;\,3/2)$ | $15/2 = 7{,}5$ | Brancher sur $x_2$ |
 | $P_3$ | $x_1 \ge 3$ | — | — | Infaisable, élagué |
-| $P_4$ | $x_1 \le 2$, $x_2 \le 1$ | $(2\,;\,1)$ | $7$ | Entière : incumbent $= 7$ |
+| $P_4$ | $x_1 \le 2$, $x_2 \le 1$ | $(2\,;\,1)$ | $7$ | Entière : candidat $= 7$ |
 | $P_5$ | $x_1 \le 2$, $x_2 \ge 2$ | $(7/4\,;\,2)$ | $29/4 = 7{,}25$ | Brancher sur $x_1$ |
 | $P_6$ | $x_1 \le 1$, $x_2 \ge 2$ | $(1\,;\,7/2)$ | $13/2 = 6{,}5$ | Élagué par la borne ($6{,}5 < 7$) |
 | $P_7$ | $x_1 \ge 2$, $x_2 \ge 2$ | — | — | Infaisable, élagué |
@@ -231,7 +231,7 @@ $$x_1^* = 2,\quad x_2^* = 1,\quad Z^* = 3(2) + 1 = 7.$$
 **Vérification :** $4(2) + 2(1) = 10 \le 11$. Les autres points entiers proches, $(2,0)$ donne $6$ et $(1,3)$ donne $6$ ; $(3,0)$ est infaisable car $4(3) = 12 > 11$.
 
 :::exam Ce qu’il faut savoir refaire
-Savoir construire l’arbre complet : résoudre chaque relaxation, indiquer la variable fractionnaire, écrire les deux branches, signaler « infaisable », « entière » ou « élaguée par la borne », et conclure avec l’incumbent final.
+Savoir construire l’arbre complet : résoudre chaque relaxation, indiquer la variable fractionnaire, écrire les deux branches, signaler « infaisable », « entière » ou « élaguée par la borne », et conclure avec le candidat final.
 :::
 `,
   exercices: [
@@ -338,7 +338,7 @@ $x_2$ est fractionnaire : on branche sur $x_2$ avec $x_2 \le 1$ ($P_4$) et $x_2 
           title: 'Nœud P4 — x1 ≤ 2 et x2 ≤ 1',
           body: String.raw`Avec $x_2 \le 1$, la solution optimale de la relaxation est $x_1 = 2$, $x_2 = 1$ : en effet, $4(2) + 2(1) = 10 \le 11$ et $Z = 3(2) + 1 = 7$. Toute autre valeur entière faisable avec $x_1 \le 2$ et $x_2 \le 1$ donne moins.
 
-La solution est **entière** : on met à jour l’incumbent $\underline{Z} = 7$ (meilleure solution entière connue) et on élague $P_4$.`,
+La solution est **entière** : on met à jour le candidat $\underline{Z} = 7$ (meilleure solution entière connue) et on élague $P_4$.`,
         },
         {
           title: 'Nœud P5 — x1 ≤ 2 et x2 ≥ 2',
@@ -354,13 +354,13 @@ Comme $7{,}25 > 7 = \underline{Z}$, la méthode du cours ne coupe pas $P_5$ sur 
 
 $$Z_6 = 3(1) + \frac{7}{2} = \frac{13}{2} = 6{,}5.$$
 
-La borne supérieure $6{,}5$ est strictement inférieure à l’incumbent $7$ : aucune solution entière de $P_6$ ne peut battre $7$. On **élague par la borne**.
+La borne supérieure $6{,}5$ est strictement inférieure au candidat $7$ : aucune solution entière de $P_6$ ne peut battre $7$. On **élague par la borne**.
 
 **$P_7$ :** $x_1 \ge 7/4 \Rightarrow x_1 \ge 2$ (entier) et on avait $x_1 \le 2$ : donc $x_1 = 2$. Avec $x_2 \ge 2$, $4(2) + 2(2) = 12 > 11$ : **infaisable**, on élague.`,
         },
         {
           title: 'Conclusion',
-          body: String.raw`Tous les nœuds sont élagués (infaisables, entiers ou bornés par l’incumbent). La meilleure solution entière trouvée est donc optimale :
+          body: String.raw`Tous les nœuds sont élagués (infaisables, entiers ou bornés par le candidat). La meilleure solution entière trouvée est donc optimale :
 
 $$x_1^* = 2,\qquad x_2^* = 1,\qquad Z^* = 7.$$
 
@@ -369,13 +369,13 @@ $$x_1^* = 2,\qquad x_2^* = 1,\qquad Z^* = 7.$$
 | $P_1$ | $(2{,}75\,;\,0)$ | $8{,}25$ | Brancher sur $x_1$ |
 | $P_2$ ($x_1\le 2$) | $(2\,;\,1{,}5)$ | $7{,}5$ | Brancher sur $x_2$ |
 | $P_3$ ($x_1\ge 3$) | — | — | Infaisable |
-| $P_4$ ($x_2\le 1$) | $(2\,;\,1)$ | $7$ | Entière, incumbent $= 7$ |
+| $P_4$ ($x_2\le 1$) | $(2\,;\,1)$ | $7$ | Entière, candidat $= 7$ |
 | $P_5$ ($x_2\ge 2$) | $(1{,}75\,;\,2)$ | $7{,}25$ | Brancher sur $x_1$ |
 | $P_6$ ($x_1\le 1$) | $(1\,;\,3{,}5)$ | $6{,}5$ | Élagué par la borne |
 | $P_7$ ($x_1\ge 2$) | — | — | Infaisable |`,
         },
       ],
-      answer: String.raw`Arbre B&B : $P_1$ $(11/4,0)$ $Z=8{,}25$ ; $P_2$ $(2,3/2)$ $Z=7{,}5$ ; $P_3$ infaisable ; $P_4$ $(2,1)$ entière $Z=7$ (incumbent) ; $P_5$ $(7/4,2)$ $Z=7{,}25$ ; $P_6$ $(1,7/2)$ $Z=6{,}5$ élagué ; $P_7$ infaisable. Optimum : $x^*=(2\,;\,1)$, $Z^*=7$.`,
+      answer: String.raw`Arbre B&B : $P_1$ $(11/4,0)$ $Z=8{,}25$ ; $P_2$ $(2,3/2)$ $Z=7{,}5$ ; $P_3$ infaisable ; $P_4$ $(2,1)$ entière $Z=7$ (candidat) ; $P_5$ $(7/4,2)$ $Z=7{,}25$ ; $P_6$ $(1,7/2)$ $Z=6{,}5$ élagué ; $P_7$ infaisable. Optimum : $x^*=(2\,;\,1)$, $Z^*=7$.`,
     },
     {
       id: 'ch7-ex3',

@@ -4,8 +4,8 @@ import {
 } from 'lucide-react';
 import { useStoredState } from '../../lib/storage.js';
 import { SIMPLEX_PRESETS } from '../../data/presets.js';
-import { solveSimplex, parseNum, fmtNum, fmtPair, fmtFrac } from '../../lib/lp.js';
-import { MAX_VARS, MAX_CONS, OP_LABEL, toStr, polyStr } from './shared.jsx';
+import { solveSimplex, parseNum, fmtNum, fmtPair } from '../../lib/lp.js';
+import { MAX_VARS, MAX_CONS, toStr, polyStr } from './shared.jsx';
 
 function fromPreset(key) {
   const p = SIMPLEX_PRESETS[key] || SIMPLEX_PRESETS['ro04-exemple'];
@@ -370,7 +370,10 @@ export default function SimplexCalc({ request, onConsumed }) {
               </div>
             ))}
             <div className="pl-3 text-mut mt-1">
-              x<sub>j</sub>, e<sub>i</sub>, V<sub>k</sub> ≥ 0
+              x<sub>j</sub>
+              {result.kinds.includes('e') && <>, e<sub>i</sub></>}
+              {result.kinds.includes('a') && <>, V<sub>k</sub></>}
+              {' '}≥ 0
             </div>
           </div>
           <p className="text-[10.5px] text-mut leading-relaxed">
@@ -483,7 +486,6 @@ export default function SimplexCalc({ request, onConsumed }) {
             const isLast = ti === result.tableaux.length - 1;
             const lastGood = isLast && result.status === 'optimal';
             const lastBad = isLast && (result.status === 'unbounded' || result.status === 'infeasible');
-            const rowCount = snap.rows.length;
             const tag = ti === 0 ? 'Tableau initial' : isLast && result.status === 'optimal' ? 'Tableau final — optimal' : isLast && result.status === 'unbounded' ? 'Tableau final — non borné' : isLast && result.status === 'infeasible' ? 'Tableau final — non réalisable' : `Itération ${ti}`;
             return (
               <div key={ti} className="card p-3 space-y-2.5">

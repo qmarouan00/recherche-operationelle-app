@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Plus, Trash2, RotateCcw, Download, X, Network, AlertTriangle, CheckCircle2, Play } from 'lucide-react';
+import { useEffect, useMemo, useRef } from 'react';
+import { Plus, Trash2, RotateCcw, Download, X, Network, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { useStoredState } from '../../lib/storage.js';
-import { dijkstra, bellmanFord, kruskal, buildPath, GRAPH_PRESETS, fmtGraphDist } from '../../lib/graph.js';
+import { dijkstra, bellmanFord, kruskal, buildPath, edgeId, GRAPH_PRESETS, fmtGraphDist } from '../../lib/graph.js';
 import { parseNum } from '../../lib/lp.js';
 import { useElementSize, setupHiDpi, palette, downloadCanvasPng, drawPill } from '../../lib/draw.js';
 
@@ -44,7 +44,6 @@ function geom(w, h) {
 
 export default function GraphEditor({ request, onConsumed, theme }) {
   const [graph, setGraph] = useStoredState('canvas-graph', fromPreset('td1-dijkstra'));
-  const [edgeError, setEdgeError] = useState('');
   const wrapRef = useRef(null);
   const canvasRef = useRef(null);
   const dragRef = useRef(null);
@@ -57,7 +56,6 @@ export default function GraphEditor({ request, onConsumed, theme }) {
     if (request?.tab !== 'graph' || !request.preset) return;
     if (GRAPH_PRESETS[request.preset]) {
       setGraph(fromPreset(request.preset));
-      setEdgeError('');
       onConsumed?.();
     }
   }, [request?.nonce]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -112,10 +110,26 @@ export default function GraphEditor({ request, onConsumed, theme }) {
     const { scale, offX, offY } = geom(w, h);
     const pos = new Map(graph.nodes.map((n) => [n.id, { x: offX + n.x * scale, y: offY + n.y * scale }]));
     const pred = result?.ok && algorithm !== 'kruskal' ? result.pred : null;
-    const selectedSet = new Set(
-      algorithm === 'kruskal' && result?.ok ? result.selected.map((e) => `${e.from}|${e.to}`) : []
+    const selectedIds = new Set(
+      algorithm === 'kruskal' && result?.ok ? result.selected.map((e) => e.id) : []
     );
-    const selectedUndir = (e) => selectedSet.has(`${e.from}|${e.to}`) || selectedSet.has(`${e.to}|${e.from}`);
+    const selectedKruskal = (e, i) => selectedIds.has(edgeId(e, i));
+
+    // Regroupement des arêtes parallèles / antiparallèles pour éviter les superpositions
+    const pairBuckets = new Map();
+    graph.edges.forEach((e, i) => {
+      const key = e.from < e.to ? `${e.from}|${e.to}` : `${e.to}|${e.from}`;
+      if (!pairBuckets.has(key)) pairBuckets.set(key, []);
+      pairBuckets.get(key).push(i);
+    });
+    const edgeBend = (e, i) => {
+      const key = e.from < e.to ? `${e.from}|${e.to}` : `${e.to}|${e.from}`;
+      const list = pairBuckets.get(key) || [];
+      if (list.length <= 1) return 0;
+      const rank = list.indexOf(i);
+      const offset = (rank - (list.length - 1) / 2) * 26;
+      return e.from < e.to ? offset : -offset;
+    };
 
     const isTreeEdge = (e) => {
       if (!pred) return false;
@@ -127,38 +141,51 @@ export default function GraphEditor({ request, onConsumed, theme }) {
       (e.from === a && e.to === b) || (!effectiveDirected && e.from === b && e.to === a)
     ));
 
-    const geometryOf = (e) => {
+    const geometryOf = (e, i) => {
       const a = pos.get(e.from), b = pos.get(e.to);
       if (!a || !b) return null;
       const dx = b.x - a.x, dy = b.y - a.y;
       const len = Math.hypot(dx, dy) || 1;
       const ux = dx / len, uy = dy / len;
+      const nx = -uy, ny = ux;
+      const bend = edgeBend(e, i);
+      const cx = (a.x + b.x) / 2 + nx * bend;
+      const cy = (a.y + b.y) / 2 + ny * bend;
       const r = Math.min(R_NODE + 2, len / 2 - 1);
+      // Tangentes au départ et à l'arrivée
+      const d1x = cx - a.x, d1y = cy - a.y;
+      const l1 = Math.hypot(d1x, d1y) || 1;
+      const d2x = b.x - cx, d2y = b.y - cy;
+      const l2 = Math.hypot(d2x, d2y) || 1;
+      const x1 = a.x + (d1x / l1) * r, y1 = a.y + (d1y / l1) * r;
+      const x2 = b.x - (d2x / l2) * r, y2 = b.y - (d2y / l2) * r;
+      // Point milieu sur la courbe quadratique (t = 0.5)
+      const mx = 0.25 * x1 + 0.5 * cx + 0.25 * x2;
+      const my = 0.25 * y1 + 0.5 * cy + 0.25 * y2;
       return {
-        a, b, len, ux, uy,
-        x1: a.x + ux * r, y1: a.y + uy * r,
-        x2: b.x - ux * r, y2: b.y - uy * r,
-        mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2,
+        a, b, len, ux, uy, bend, cx, cy,
+        endUx: d2x / l2, endUy: d2y / l2,
+        x1, y1, x2, y2, mx, my,
       };
     };
 
     const arrow = (g, color) => {
-      const { x2, y2, ux, uy } = g;
+      const { x2, y2, endUx, endUy } = g;
       const sizeA = 9;
-      const px = -uy, py = ux;
+      const px = -endUy, py = endUx;
       ctx.save();
       ctx.beginPath();
       ctx.moveTo(x2, y2);
-      ctx.lineTo(x2 - ux * sizeA + px * 4.5, y2 - uy * sizeA + py * 4.5);
-      ctx.lineTo(x2 - ux * sizeA - px * 4.5, y2 - uy * sizeA - py * 4.5);
+      ctx.lineTo(x2 - endUx * sizeA + px * 4.5, y2 - endUy * sizeA + py * 4.5);
+      ctx.lineTo(x2 - endUx * sizeA - px * 4.5, y2 - endUy * sizeA - py * 4.5);
       ctx.closePath();
       ctx.fillStyle = color;
       ctx.fill();
       ctx.restore();
     };
 
-    const drawOneEdge = (e, color, width) => {
-      const g = geometryOf(e);
+    const drawOneEdge = (e, i, color, width) => {
+      const g = geometryOf(e, i);
       if (!g) return;
       ctx.save();
       ctx.strokeStyle = color;
@@ -166,37 +193,37 @@ export default function GraphEditor({ request, onConsumed, theme }) {
       ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(g.x1, g.y1);
-      ctx.lineTo(g.x2, g.y2);
+      if (Math.abs(g.bend) > 1e-3) ctx.quadraticCurveTo(g.cx, g.cy, g.x2, g.y2);
+      else ctx.lineTo(g.x2, g.y2);
       ctx.stroke();
       ctx.restore();
       if (effectiveDirected) arrow(g, color);
     };
 
     // 1. Arêtes de base
-    graph.edges.forEach((e) => drawOneEdge(e, pal.line2, 2.2));
+    graph.edges.forEach((e, i) => drawOneEdge(e, i, pal.line2, 2.2));
 
     // 2. Arêtes de l'arbre des plus courts chemins ou de l'arbre couvrant
-    graph.edges.forEach((e) => {
-      const hot = algorithm === 'kruskal' ? selectedUndir(e) : isTreeEdge(e);
-      if (hot) drawOneEdge(e, pal.accent, 4.2);
+    graph.edges.forEach((e, i) => {
+      const hot = algorithm === 'kruskal' ? selectedKruskal(e, i) : isTreeEdge(e);
+      if (hot) drawOneEdge(e, i, pal.accent, 4.2);
     });
 
     // 3. Chemin sélectionné (source → cible)
-    graph.edges.forEach((e) => {
-      if (isPathEdge(e)) drawOneEdge(e, pal.accent2, 5.4);
+    graph.edges.forEach((e, i) => {
+      if (isPathEdge(e)) drawOneEdge(e, i, pal.accent2, 5.4);
     });
 
     // 4. Poids des arêtes
-    graph.edges.forEach((e) => {
-      const g = geometryOf(e);
+    graph.edges.forEach((e, i) => {
+      const g = geometryOf(e, i);
       if (!g) return;
       const hotPath = isPathEdge(e);
-      const hot = hotPath || (algorithm === 'kruskal' ? selectedUndir(e) : isTreeEdge(e));
-      const off = 13;
+      const hot = hotPath || (algorithm === 'kruskal' ? selectedKruskal(e, i) : isTreeEdge(e));
+      const off = Math.abs(g.bend) > 1e-3 ? 0 : 13;
       const lx = clamp(g.mx - g.uy * off, 22, w - 22);
       const ly = clamp(g.my + g.ux * off, 14, h - 14);
-      // Pour les arêtes quasi horizontales, placer l'étiquette au-dessus
-      const useY = Math.abs(g.uy) < 0.25 ? clamp(g.my - 15, 14, h - 14) : ly;
+      const useY = Math.abs(g.bend) <= 1e-3 && Math.abs(g.uy) < 0.25 ? clamp(g.my - 15, 14, h - 14) : ly;
       drawPill(ctx, fmtGraphDist(Number(e.w)), lx, useY, {
         bg: pal.bg,
         fg: hotPath ? pal.accent2 : hot ? pal.accent : pal.ink2,
@@ -319,12 +346,10 @@ export default function GraphEditor({ request, onConsumed, theme }) {
 
   const loadPreset = (key) => {
     setGraph(fromPreset(key));
-    setEdgeError('');
   };
   const patchGraph = (patch, custom = true) => setGraph((g) => ({ ...g, ...(custom ? { presetKey: 'custom' } : {}), ...patch }));
 
   const addNode = () => {
-    setEdgeError('');
     setGraph((g) => {
       const id = nextNodeId(g.nodes);
       const idx = g.nodes.length;
@@ -336,7 +361,6 @@ export default function GraphEditor({ request, onConsumed, theme }) {
   };
 
   const deleteSelectedNode = () => {
-    setEdgeError('');
     setGraph((g) => {
       if (!g.selectedNodeId || g.nodes.length <= 2) return g;
       const id = g.selectedNodeId;
@@ -357,7 +381,6 @@ export default function GraphEditor({ request, onConsumed, theme }) {
   };
 
   const addEdge = () => {
-    setEdgeError('');
     setGraph((g) => {
       const { from, to, w } = g.edgeDraft;
       const ids = new Set(g.nodes.map((n) => n.id));
@@ -367,7 +390,6 @@ export default function GraphEditor({ request, onConsumed, theme }) {
   };
 
   const removeEdge = (idx) => {
-    setEdgeError('');
     setGraph((g) => ({ ...g, presetKey: 'custom', edges: g.edges.filter((_, i) => i !== idx) }));
   };
 
@@ -379,7 +401,6 @@ export default function GraphEditor({ request, onConsumed, theme }) {
   /* ---------------------------- Rendu UI ---------------------------- */
   const targetOptions = graph.nodes.map((n) => n.id);
   const activePreset = graph.presetKey !== 'custom' ? GRAPH_PRESETS[graph.presetKey] : null;
-  const err = !result?.ok || (algorithm === 'dijkstra' && result?.ok === false);
 
   return (
     <div className="h-full pane-scroll p-3 space-y-3">
@@ -523,7 +544,6 @@ export default function GraphEditor({ request, onConsumed, theme }) {
             </button>
           </div>
           {sameDraft && <p className="text-[10.5px] text-mut mt-1.5">Choisissez deux sommets différents pour créer une arête.</p>}
-          {edgeError && <p className="text-[10.5px] mt-1.5" style={{ color: 'var(--c-bad)' }}>{edgeError}</p>}
         </div>
 
         <div>

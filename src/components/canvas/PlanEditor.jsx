@@ -28,7 +28,11 @@ function niceStep(range) {
   if (range <= 26) return 2;
   if (range <= 55) return 5;
   if (range <= 110) return 10;
-  return Math.ceil(range / 10);
+  if (range <= 240) return 20;
+  if (range <= 550) return 50;
+  const pow = 10 ** Math.floor(Math.log10(range / 8));
+  const norm = (range / 8) / pow;
+  return (norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10) * pow;
 }
 
 function statusInfo(status) {
@@ -132,9 +136,9 @@ export default function PlanEditor({ request, onConsumed, onDispatch, theme }) {
       ctx.clip();
     };
 
-    // --- Polygone réalisable ---
+    // --- Polygone (ou segment) réalisable ---
     const poly = result.feasiblePolygon || [];
-    if (poly.length >= 3) {
+    if (poly.length >= 2) {
       ctx.save();
       clipPlot();
       ctx.beginPath();
@@ -143,12 +147,14 @@ export default function PlanEditor({ request, onConsumed, onDispatch, theme }) {
         if (i === 0) ctx.moveTo(px, py);
         else ctx.lineTo(px, py);
       });
-      ctx.closePath();
-      ctx.globalAlpha = 0.18;
-      ctx.fillStyle = pal.accent;
-      ctx.fill();
+      if (poly.length >= 3) {
+        ctx.closePath();
+        ctx.globalAlpha = 0.18;
+        ctx.fillStyle = pal.accent;
+        ctx.fill();
+      }
       ctx.globalAlpha = 0.9;
-      ctx.lineWidth = 1.8;
+      ctx.lineWidth = poly.length === 2 ? 3 : 1.8;
       ctx.strokeStyle = pal.accent;
       ctx.stroke();
       ctx.restore();
@@ -286,7 +292,9 @@ export default function PlanEditor({ request, onConsumed, onDispatch, theme }) {
     if (result.status === 'infeasible' || result.status === 'unbounded') {
       const msg = result.status === 'infeasible'
         ? 'Aucun point réalisable'
-        : 'Z n’est pas borné supérieurement';
+        : plan.objective.sense === 'min'
+          ? 'Z n’est pas borné inférieurement'
+          : 'Z n’est pas borné supérieurement';
       ctx.save();
       ctx.font = '700 14px "Plus Jakarta Sans Variable", sans-serif';
       const tw = ctx.measureText(msg).width;
@@ -456,7 +464,7 @@ export default function PlanEditor({ request, onConsumed, onDispatch, theme }) {
         )}
         {result.status === 'unbounded' && (
           <p className="text-[12.5px] text-ink2 leading-relaxed">
-            La région réalisable est non bornée dans la direction d’amélioration de Z : la fonction objectif peut croître indéfiniment.
+            La région réalisable est non bornée dans la direction d’amélioration de Z : la fonction objectif peut {plan.objective.sense === 'min' ? 'décroître' : 'croître'} indéfiniment.
           </p>
         )}
 

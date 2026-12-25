@@ -33,7 +33,7 @@ export default {
 - Si l'un est non borné, l'autre est infaisable.
 
 ## 4. Interprétation économique
-$y_i$ = prix d'ombre (shadow price) de la ressource $i$ : augmentation maximale de la valeur optimale par unité supplémentaire de la ressource $i$.
+$y_i$ = prix d’ombre (prix implicite) de la ressource $i$ : augmentation maximale de la valeur optimale par unité supplémentaire de la ressource $i$.
 
 ## 5. Mon exercice type
 - Primal : ...
@@ -229,8 +229,8 @@ Pour que l’entreprise accepte, l’offre doit lui rapporter au moins autant qu
 
 avec $y_1, y_2, y_3 \ge 0$. On reconnaît exactement le **dual** du programme du producteur. À l’équilibre, l’accord se fait au prix optimal et les deux objectifs sont égaux : $z^* = w^*$.
 
-:::eco Prix d’ombre (shadow prices)
-Les variables duales optimales $y_i^*$ s’interprètent comme les **prix d’ombre** des ressources : $y_i^*$ mesure l’augmentation marginale de la valeur optimale $Z^*$ lorsque le second membre $b_i$ de la contrainte $i$ augmente d’une unité. En anglais, on les appelle **shadow prices**. Une ressource dont la contrainte est saturée à l’optimum a en général un prix d’ombre strictement positif ; une ressource en surplus a un prix d’ombre nul.
+:::eco Prix d’ombre (valorisation marginale des ressources)
+Les variables duales optimales $y_i^*$ s’interprètent comme les **prix d’ombre** (ou prix implicites) des ressources : $y_i^*$ mesure l’augmentation marginale de la valeur optimale $Z^*$ lorsque le second membre $b_i$ de la contrainte $i$ augmente d’une unité. Une ressource dont la contrainte est saturée à l’optimum a en général un prix d’ombre strictement positif ; une ressource en surplus a un prix d’ombre nul.
 :::
 
 ## Théorèmes de dualité — formulation précise

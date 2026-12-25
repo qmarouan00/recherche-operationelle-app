@@ -61,7 +61,7 @@ Forme typique d’un tableau (ici avec $2$ variables de décision et $2$ variabl
 
 :::methode Une itération du simplexe
 1. **Critère d’entrée (optimalité)** : regarder les coefficients de la ligne $-Z$. S’il existe un coefficient **strictement positif**, la solution peut être améliorée : on choisit comme variable entrante celle qui a le plus grand coefficient positif (règle de Dantzig). S’il n’y en a aucun (tous $\le 0$), la solution est optimale.
-2. **Critère de sortie (minimum ratio)** : pour la colonne entrante $j$, calculer les rapports $C_i / a_{ij}$ pour toutes les lignes où $a_{ij} > 0$ uniquement. On choisit la variable sortante correspondant au plus petit rapport (Dantzig). S’il n’existe aucun $a_{ij} > 0$ dans la colonne, le problème est non borné.
+2. **Critère de sortie (rapport minimal)** : pour la colonne entrante $j$, calculer les rapports $C_i / a_{ij}$ pour toutes les lignes où $a_{ij} > 0$ uniquement. On choisit la variable sortante correspondant au plus petit rapport (Dantzig). S’il n’existe aucun $a_{ij} > 0$ dans la colonne, le problème est non borné.
 3. **Pivotage** : le pivot est le coefficient $a_{ij}$ à l’intersection. On divise la ligne du pivot par le pivot pour le rendre égal à $1$, puis on annule tous les autres coefficients de la colonne entrante (y compris dans la ligne $-Z$) par combinaisons linéaires.
 4. **Nouveau tableau** : la variable entrante remplace la variable sortante dans la base. On recommence à l’étape 1.
 :::

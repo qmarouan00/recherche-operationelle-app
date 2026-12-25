@@ -12,30 +12,29 @@ const CALLOUTS = {
 /** Inline markdown: bold, italic, code, inline KaTeX ($...$). */
 export function renderInline(text) {
   const src = String(text ?? '');
+  const codes = [];
+  const protectedSrc = src.replace(/`([^`]+)`/g, (_, c) => {
+    codes.push(escapeHtml(c));
+    return `\u0001${codes.length - 1}\u0001`;
+  });
   let out = '';
   let last = 0;
-  const mathRe = /\$([^$\n]+?)\$/g;
+  const mathRe = /(?<!\\)\$(?!\s)([^$\n]+?)(?<!\s)\$/g;
   let m;
-  while ((m = mathRe.exec(src))) {
-    out += inlineText(src.slice(last, m.index));
+  while ((m = mathRe.exec(protectedSrc))) {
+    out += inlineText(protectedSrc.slice(last, m.index));
     out += tex(m[1].trim(), false);
     last = m.index + m[0].length;
   }
-  out += inlineText(src.slice(last));
-  return out;
+  out += inlineText(protectedSrc.slice(last));
+  return out.replace(/\u0001(\d+)\u0001/g, (_, i) => `<code>${codes[Number(i)]}</code>`);
 }
 
 function inlineText(seg) {
   if (!seg) return '';
-  const codes = [];
-  let s = escapeHtml(seg);
-  s = s.replace(/`([^`]+)`/g, (_, c) => {
-    codes.push(c);
-    return `\u0000${codes.length - 1}\u0000`;
-  });
+  let s = escapeHtml(seg.replace(/\\\$/g, '$'));
   s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   s = s.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>');
-  s = s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[Number(i)]}</code>`);
   return s;
 }
 
@@ -46,7 +45,7 @@ function leadingSpaces(line) {
 
 function isBlockStart(line) {
   return (
-    /^#{2,4}\s+/.test(line) ||
+    /^#{1,4}\s+/.test(line) ||
     /^:::(def|exam|methode|piege|eco|note)\b/.test(line.trim()) ||
     /^```/.test(line.trim()) ||
     /^\s*\$\$/.test(line) ||
@@ -142,7 +141,7 @@ export function parseBlocks(lines) {
     }
 
     // Headings
-    const h = line.match(/^(#{2,4})\s+(.*)$/);
+    const h = line.match(/^(#{1,4})\s+(.*)$/);
     if (h) {
       const lvl = h[1].length;
       html += `<h${lvl}>${renderInline(h[2].trim())}</h${lvl}>`;

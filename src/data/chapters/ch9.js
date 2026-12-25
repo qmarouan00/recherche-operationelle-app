@@ -329,7 +329,7 @@ $$x_1,\; x_2 \ge 0.$$
 
 **b.** Appliquer la méthode graphique sur le P.L. et vérifier que vous obtenez la même solution.
 
-*Astuce workspace : le bouton « Ouvrir dans le calculateur » charge les tableaux du simplexe (jeu « Examen 2026 — Exercice II ») ; le bouton « Plan 2D » trace la région réalisable et ses sommets avec le même jeu de données.*`,
+*Astuce atelier : le bouton « Ouvrir dans le calculateur » charge les tableaux du simplexe (jeu « Examen 2026 — Exercice II ») ; le bouton « Plan 2D » trace la région réalisable et ses sommets avec le même jeu de données.*`,
       solution: [
         {
           title: 'a. Forme standard et tableau initial',

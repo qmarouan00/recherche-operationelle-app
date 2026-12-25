@@ -178,15 +178,6 @@ export default function CoursePanel({
   const next = idx < CHAPTERS.length - 1 ? CHAPTERS[idx + 1] : null;
   const done = !!completed[chapter.id];
 
-  const essentielHtml = useMemo(
-    () => (section === 'essentiel' ? renderMarkdown(chapter.essentiel) : ''),
-    [chapter, section]
-  );
-  const detailsHtml = useMemo(
-    () => (section === 'details' ? renderMarkdown(chapter.details) : ''),
-    [chapter, section]
-  );
-
   return (
     <div className="flex flex-col h-full min-h-0" style={{ background: 'var(--c-bg)' }}>
       <div className="flex-1 min-h-0 pane-scroll">

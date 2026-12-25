@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import {
-  FileText, Save, Eraser, Download, Eye, Columns2, PenLine, Plus, CheckCircle2,
+  FileText, Eraser, Download, Eye, Columns2, PenLine, CheckCircle2,
   Sparkles, Bold, Heading2, Sigma,
 } from 'lucide-react';
 import { useStoredState } from '../lib/storage.js';

@@ -1,7 +1,7 @@
 export default {
   id: 'ch8',
   number: 8,
-  pillarId: 'p5',
+  pillarId: 'p4',
   title: 'Théorie des graphes : plus courts chemins et arbre couvrant',
   subtitle: 'Vocabulaire, relâchement, Dijkstra, Bellman-Ford et Kruskal',
   duration: '65 min',

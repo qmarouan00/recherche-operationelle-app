@@ -39,18 +39,18 @@ export const PILLARS = [
   {
     id: 'p4',
     number: 4,
-    title: 'Programmation en nombres entiers',
-    short: 'PLNE',
-    description: 'Relaxation linéaire, arrondis et arbre de Branch and Bound.',
-    chapters: ['ch7'],
+    title: 'Programmation en nombres entiers & algorithmes sur les graphes',
+    short: 'PLNE & Graphes',
+    description: 'Relaxation linéaire, Branch and Bound, plus courts chemins (Dijkstra, Bellman-Ford) et arbre couvrant (Kruskal).',
+    chapters: ['ch7', 'ch8'],
   },
   {
     id: 'p5',
     number: 5,
-    title: 'Graphes & examen blanc',
-    short: 'Graphes & examen',
-    description: 'Dijkstra, Bellman-Ford, Kruskal, puis le sujet officiel de la session normale 2025–2026.',
-    chapters: ['ch8', 'ch9'],
+    title: 'Atelier examen & révisions',
+    short: 'Examen blanc',
+    description: 'Synthèse des 4 types d’exercices et sujet officiel de la session normale 2025–2026.',
+    chapters: ['ch9'],
   },
 ];
 

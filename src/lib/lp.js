@@ -307,7 +307,7 @@ export function solveSimplex(input) {
     .filter((o) => o.kind === 'a');
   const maxArt = artValues.reduce((mx, o) => Math.max(mx, o.val), 0);
 
-  if (status === 'optimal' && maxArt > 1e-6) {
+  if ((status === 'optimal' || status === 'unbounded') && maxArt > 1e-6) {
     status = 'infeasible';
   }
 
@@ -498,17 +498,26 @@ export function solvePlan2D({ objective, constraints }) {
   for (const con of valid) {
     if (con.op === '>=') poly = clipHalfPlane(poly, -con.a, -con.b, -con.c);
     else if (con.op === '<=') poly = clipHalfPlane(poly, con.a, con.b, con.c);
+    else if (con.op === '=') {
+      poly = clipHalfPlane(poly, con.a, con.b, con.c);
+      poly = clipHalfPlane(poly, -con.a, -con.b, -con.c);
+    }
     if (poly.length === 0) break;
   }
 
-  // Fenêtre d'affichage
+  // Fenêtre d'affichage (inclut les intersections d'axes et les sommets finis)
   let maxCoord = 0;
   for (const con of constraints) {
     if (![con.a, con.b, con.c].every((v) => Number.isFinite(v))) continue;
     if (Math.abs(con.a) > 1e-12) { const x = con.c / con.a; if (x > 0 && x < 1e4) maxCoord = Math.max(maxCoord, x); }
     if (Math.abs(con.b) > 1e-12) { const y = con.c / con.b; if (y > 0 && y < 1e4) maxCoord = Math.max(maxCoord, y); }
   }
-  const range = Math.min(60, Math.max(10, Math.ceil((maxCoord || 10) * 1.12)));
+  for (const p of poly) {
+    if (p.x <= GBIG / 2 && p.y <= GBIG / 2) {
+      maxCoord = Math.max(maxCoord, p.x, p.y);
+    }
+  }
+  const range = Math.min(1e4, Math.max(10, Math.ceil((maxCoord || 10) * 1.12)));
   const view = { xMin: 0, yMin: 0, xMax: range, yMax: range };
 
   if (poly.length === 0) {
