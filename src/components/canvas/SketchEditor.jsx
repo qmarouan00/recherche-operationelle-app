@@ -9,7 +9,7 @@ const TOOLS = [
   { id: 'rect', label: 'Rectangle', icon: Square },
   { id: 'eraser', label: 'Gomme (efface un trait)', icon: Eraser },
 ];
-const COLORS = ['#2dd4bf', '#60a5fa', '#fbbf24', '#fb7185', '#a78bfa', '#94a3b8', '#34d399'];
+const COLORS = ['#1d4ed8', '#0d7a5f', '#be123c', '#c25e00', '#6d28d9', '#334155', '#52d19c'];
 
 function normRect(s) {
   return { x: Math.min(s.x1, s.x2), y: Math.min(s.y1, s.y2), w: Math.abs(s.x2 - s.x1), h: Math.abs(s.y2 - s.y1) };
@@ -62,7 +62,7 @@ function drawShape(ctx, s) {
 }
 
 export default function SketchEditor({ theme }) {
-  const [sketch, setSketch] = useStoredState('canvas-sketch', { shapes: [], color: '#2dd4bf', width: 3 });
+  const [sketch, setSketch] = useStoredState('canvas-sketch', { shapes: [], color: '#1d4ed8', width: 3 });
   const [tool, setTool] = useState('pen');
   const [draft, setDraft] = useState(null);
   const draftRef = useRef(null);
@@ -72,7 +72,7 @@ export default function SketchEditor({ theme }) {
   const size = useElementSize(wrapRef, { w: 560, h: 380 });
 
   const shapes = Array.isArray(sketch?.shapes) ? sketch.shapes : [];
-  const color = sketch?.color || '#2dd4bf';
+  const color = sketch?.color || '#1d4ed8';
   const width = Number.isFinite(sketch?.width) ? sketch.width : 3;
 
   const setDraftBoth = (next) => { draftRef.current = next; setDraft(next); };

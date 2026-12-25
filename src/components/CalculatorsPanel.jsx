@@ -5,20 +5,15 @@ import EcartsCalc from './calc/EcartsCalc.jsx';
 
 const TABS = [
   { id: 'simplexe', label: 'Simplexe', short: 'Simplexe', icon: Sigma, hint: 'Tableaux du simplexe (Grand M)' },
-  { id: 'dual', label: 'Dual', short: 'Dual', icon: Scale, hint: 'Construction et lecture du dual' },
-  { id: 'ecarts', label: 'Écarts compl.', short: 'Écarts', icon: ArrowLeftRight, hint: 'Écarts complémentaires primal / dual' },
+  { id: 'dual', label: 'Dualité', short: 'Dual', icon: Scale, hint: 'Construction et lecture du dual' },
+  { id: 'ecarts', label: 'Écarts complémentaires', short: 'Écarts', icon: ArrowLeftRight, hint: 'Vérification primal / dual' },
 ];
 
 export default function CalculatorsPanel({ tab, setTab, request, onConsumed, onDispatch }) {
   const active = ['simplexe', 'dual', 'ecarts'].includes(tab) ? tab : 'simplexe';
   return (
     <div className="flex flex-col h-full min-h-0">
-      <div
-        className="flex-none flex items-center border-b border-line px-2 gap-1"
-        style={{ height: 36, background: 'var(--surface)' }}
-        role="tablist"
-        aria-label="Calculateurs"
-      >
+      <div className="desk-subbar" role="tablist" aria-label="Calculateurs mathématiques">
         {TABS.map((t) => {
           const Icon = t.icon;
           return (
@@ -27,7 +22,7 @@ export default function CalculatorsPanel({ tab, setTab, request, onConsumed, onD
               type="button"
               role="tab"
               aria-selected={active === t.id}
-              className={`panel-tab ${active === t.id ? 'is-active' : ''}`}
+              className={`desk-pill ${active === t.id ? 'is-active' : ''}`}
               onClick={() => setTab(t.id)}
               title={t.hint}
             >

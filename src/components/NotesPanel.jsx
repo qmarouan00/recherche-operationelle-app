@@ -120,8 +120,8 @@ export default function NotesPanel({ chapter }) {
     <div className="flex flex-col h-full min-h-0">
       {/* Barre d'outils compacte */}
       <div
-        className="flex-none px-3 py-2 border-b border-line flex items-center gap-2 flex-wrap"
-        style={{ background: 'var(--surface)' }}
+        className="flex-none px-3.5 py-2 border-b border-line flex items-center gap-2 flex-wrap"
+        style={{ background: 'var(--sheet)' }}
       >
         <div className="seg" role="tablist" aria-label="Mode d’affichage des notes">
           {MODES.map((m) => (
@@ -168,11 +168,11 @@ export default function NotesPanel({ chapter }) {
             <Eraser size={11} />
           </button>
           <span
-            className="hidden sm:inline-flex items-center gap-1 font-mono text-[10.5px] text-mut tabular pl-1"
+            className="hidden sm:inline-flex items-center gap-1.5 text-[11.5px] text-mut tabular pl-1"
             title="Enregistré automatiquement dans le navigateur"
           >
-            <CheckCircle2 size={11} style={{ color: 'var(--green)' }} />
-            {wordCount}m
+            <CheckCircle2 size={12} style={{ color: 'var(--emerald)' }} />
+            {wordCount} {wordCount > 1 ? 'mots' : 'mot'}
           </span>
         </div>
       </div>

@@ -203,10 +203,10 @@ export default function GraphEditor({ request, onConsumed, theme }) {
     // 1. Arêtes de base
     graph.edges.forEach((e, i) => drawOneEdge(e, i, pal.line2, 2.2));
 
-    // 2. Arêtes de l'arbre des plus courts chemins ou de l'arbre couvrant
+    // 2. Arêtes de l'arbre des plus courts chemins ou de l'arbre couvrant (en vert émeraude)
     graph.edges.forEach((e, i) => {
       const hot = algorithm === 'kruskal' ? selectedKruskal(e, i) : isTreeEdge(e);
-      if (hot) drawOneEdge(e, i, pal.accent, 4.2);
+      if (hot) drawOneEdge(e, i, pal.good, 4.2);
     });
 
     // 3. Chemin sélectionné (source → cible)
@@ -226,8 +226,8 @@ export default function GraphEditor({ request, onConsumed, theme }) {
       const useY = Math.abs(g.bend) <= 1e-3 && Math.abs(g.uy) < 0.25 ? clamp(g.my - 15, 14, h - 14) : ly;
       drawPill(ctx, fmtGraphDist(Number(e.w)), lx, useY, {
         bg: pal.bg,
-        fg: hotPath ? pal.accent2 : hot ? pal.accent : pal.ink2,
-        border: hotPath ? pal.accent2 : hot ? pal.accent : pal.line2,
+        fg: hotPath ? pal.accent2 : hot ? pal.good : pal.ink2,
+        border: hotPath ? pal.accent2 : hot ? pal.good : pal.line2,
         font: '700 11px "JetBrains Mono Variable", monospace',
       });
     });

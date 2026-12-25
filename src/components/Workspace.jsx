@@ -1,11 +1,11 @@
-import { FileText, Shapes, Calculator } from 'lucide-react';
+import { NotebookPen, Compass, Calculator } from 'lucide-react';
 import NotesPanel from './NotesPanel.jsx';
 import CanvasPanel from './CanvasPanel.jsx';
 import CalculatorsPanel from './CalculatorsPanel.jsx';
 
 const TABS = [
-  { id: 'notes', label: 'Bloc-notes', icon: FileText, hint: 'Fiche Markdown du chapitre courant' },
-  { id: 'canvas', label: 'Canvas', icon: Shapes, hint: 'Plan 2D, graphe et croquis' },
+  { id: 'notes', label: 'Cahier', icon: NotebookPen, hint: 'Fiche Markdown et formules du chapitre' },
+  { id: 'canvas', label: 'Tracés', icon: Compass, hint: 'Plan 2D, graphes et croquis' },
   { id: 'calc', label: 'Calculateurs', icon: Calculator, hint: 'Simplexe, dual et écarts complémentaires' },
 ];
 
@@ -17,13 +17,9 @@ export default function Workspace({
 }) {
   const active = ['notes', 'canvas', 'calc'].includes(rightTab) ? rightTab : 'notes';
   return (
-    <section
-      className="flex flex-col h-full min-h-0 flex-1 min-w-0"
-      style={{ background: 'var(--bg)' }}
-      aria-label="Atelier interactif"
-    >
-      <div className="pg-toolbar" role="tablist" aria-label="Outils de l’atelier">
-        <div className="flex items-center h-full gap-1 min-w-0">
+    <section className="desk-panel" aria-label="Table de travail mathématique">
+      <div className="desk-header">
+        <div className="seg" role="tablist" aria-label="Outils de la table de travail">
           {TABS.map((t) => {
             const Icon = t.icon;
             const on = active === t.id;
@@ -33,18 +29,18 @@ export default function Workspace({
                 type="button"
                 role="tab"
                 aria-selected={on}
-                className={`panel-tab ${on ? 'is-active' : ''}`}
+                className={on ? 'is-active' : ''}
                 onClick={() => onRightTabChange(t.id)}
                 title={t.hint}
               >
-                <Icon size={13} />
+                <Icon size={14} />
                 <span>{t.label}</span>
               </button>
             );
           })}
         </div>
-        <span className="hidden lg:inline-block font-mono text-[11px] text-mut truncate">
-          Ch.{chapter.number}
+        <span className="hidden lg:inline-block font-serif-math text-[13px] text-mut truncate">
+          Table de travail
         </span>
       </div>
 

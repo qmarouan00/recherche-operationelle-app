@@ -6,19 +6,14 @@ import SketchEditor from './canvas/SketchEditor.jsx';
 const TABS = [
   { id: 'plan', label: 'Plan 2D', icon: LineChart, hint: 'Tracer un programme linéaire à deux variables' },
   { id: 'graph', label: 'Graphe', icon: Network, hint: 'Dijkstra, Bellman-Ford et Kruskal' },
-  { id: 'sketch', label: 'Croquis', icon: Pencil, hint: 'Dessin libre' },
+  { id: 'sketch', label: 'Brouillon', icon: Pencil, hint: 'Croquis libre à main levée' },
 ];
 
 export default function CanvasPanel({ tab, setTab, request, onConsumed, onDispatch, theme }) {
   const active = ['plan', 'graph', 'sketch'].includes(tab) ? tab : 'plan';
   return (
     <div className="flex flex-col h-full min-h-0">
-      <div
-        className="flex-none flex items-center border-b border-line px-2 gap-1"
-        style={{ height: 36, background: 'var(--surface)' }}
-        role="tablist"
-        aria-label="Outils du canvas"
-      >
+      <div className="desk-subbar" role="tablist" aria-label="Outils de tracé">
         {TABS.map((t) => {
           const Icon = t.icon;
           return (
@@ -27,7 +22,7 @@ export default function CanvasPanel({ tab, setTab, request, onConsumed, onDispat
               type="button"
               role="tab"
               aria-selected={active === t.id}
-              className={`panel-tab ${active === t.id ? 'is-active' : ''}`}
+              className={`desk-pill ${active === t.id ? 'is-active' : ''}`}
               onClick={() => setTab(t.id)}
               title={t.hint}
             >

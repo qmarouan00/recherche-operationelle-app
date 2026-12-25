@@ -4,21 +4,15 @@ import Sidebar from './components/Sidebar.jsx';
 import CoursePanel from './components/CoursePanel.jsx';
 import Workspace from './components/Workspace.jsx';
 import { CHAPTERS, SECTIONS, getChapter } from './data/index.js';
-import { useStoredState, loadStored } from './lib/storage.js';
+import { useStoredState } from './lib/storage.js';
 
-export const PALETTES = [
-  { id: 'obsidian', name: 'Obsidian', group: 'dark', swatches: ['#0b0d12', '#181c26', '#4f8ef7'] },
-  { id: 'roast', name: 'Roast', group: 'dark', swatches: ['#100d0b', '#201a16', '#e09145'] },
-  { id: 'lagoon', name: 'Lagoon', group: 'dark', swatches: ['#06141a', '#0f2933', '#2dd4bf'] },
-  { id: 'ember', name: 'Ember', group: 'dark', swatches: ['#17100c', '#2a1c15', '#ff9d5c'] },
-  { id: 'daylight', name: 'Daylight', group: 'light', swatches: ['#fafbfd', '#e6eaf1', '#2563eb'] },
-  { id: 'cahier', name: 'Cahier', group: 'light', swatches: ['#f7f3eb', '#eee7d9', '#a65317'] },
-  { id: 'sage', name: 'Sage', group: 'light', swatches: ['#f2f7ef', '#e2eddc', '#237a4b'] },
-  { id: 'mist', name: 'Mist', group: 'light', swatches: ['#eff5f9', '#deebf1', '#0d7480'] },
-  { id: 'chalk', name: 'Chalk', group: 'light', swatches: ['#fbfbf8', '#efede6', '#b83a24'] },
+export const MATH_WORLDS = [
+  { id: 'papier', label: 'Papier', group: 'light', title: 'Papier millimétré (clair)' },
+  { id: 'cahier', label: 'Cahier', group: 'light', title: 'Cahier Seyès (encre indigo)' },
+  { id: 'tableau', label: 'Tableau', group: 'dark', title: 'Tableau d’ardoise (sombre)' },
 ];
 
-const PALETTE_IDS = new Set(PALETTES.map((p) => p.id));
+const WORLD_IDS = new Set(MATH_WORLDS.map((w) => w.id));
 
 const DEFAULT_UI = {
   chapterId: 'ch1',
@@ -27,7 +21,7 @@ const DEFAULT_UI = {
   rightTab: 'notes',
   canvasTab: 'plan',
   calcTab: 'simplexe',
-  split: 50,
+  split: 54,
 };
 
 const MODES = ['cours', 'split', 'atelier'];
@@ -36,7 +30,7 @@ const CANVAS_TABS = ['plan', 'graph', 'sketch'];
 const CALC_TABS = ['simplexe', 'dual', 'ecarts'];
 
 function clampSplit(v) {
-  return Math.min(72, Math.max(30, v));
+  return Math.min(72, Math.max(32, v));
 }
 
 function normalizeUi(raw) {
@@ -55,12 +49,9 @@ function normalizeUi(raw) {
 export default function App() {
   const [storedUi, setStoredUi] = useStoredState('ui', DEFAULT_UI);
   const ui = useMemo(() => normalizeUi(storedUi), [storedUi]);
-  const [storedPalette, setStoredPalette] = useStoredState('palette', () => {
-    const legacy = loadStored('theme', 'dark');
-    return legacy === 'light' ? 'daylight' : 'obsidian';
-  });
-  const paletteId = PALETTE_IDS.has(storedPalette) ? storedPalette : 'obsidian';
-  const paletteMeta = PALETTES.find((p) => p.id === paletteId) || PALETTES[0];
+  const [storedWorld, setStoredWorld] = useStoredState('math-world', 'papier');
+  const worldId = WORLD_IDS.has(storedWorld) ? storedWorld : 'papier';
+  const worldMeta = MATH_WORLDS.find((w) => w.id === worldId) || MATH_WORLDS[0];
   const [rawProgress, setRawProgress] = useStoredState('progress', { completed: {}, visited: {} });
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [pending, setPending] = useState(null);
@@ -69,11 +60,11 @@ export default function App() {
   const searchOpenRef = useRef(null);
   const mainRef = useRef(null);
 
-  // Applique la palette avant les effets des canvas (qui lisent les variables CSS).
+  // Applique le monde visuel avant les effets de rendu canvas (qui lisent les variables CSS).
   useLayoutEffect(() => {
-    document.documentElement.dataset.palette = paletteId;
-    document.documentElement.dataset.theme = paletteMeta.group;
-  }, [paletteId, paletteMeta.group]);
+    document.documentElement.dataset.palette = worldId;
+    document.documentElement.dataset.theme = worldMeta.group;
+  }, [worldId, worldMeta.group]);
 
   const progress = useMemo(() => ({
     completed: rawProgress?.completed && typeof rawProgress.completed === 'object' ? rawProgress.completed : {},
@@ -91,7 +82,6 @@ export default function App() {
     });
   };
 
-  // Marque le chapitre courant comme visité
   useEffect(() => {
     setRawProgress((prev) => {
       const p = prev && typeof prev === 'object' ? prev : { completed: {}, visited: {} };
@@ -100,7 +90,6 @@ export default function App() {
     });
   }, [ui.chapterId, setRawProgress]);
 
-  // Raccourcis clavier : « / » (recherche), « Ctrl+B » (tiroir programme), « Esc » (fermer)
   useEffect(() => {
     const onKey = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
@@ -123,7 +112,6 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, [sidebarOpen]);
 
-  // Pendant le glissement du séparateur : pas de sélection de texte
   useEffect(() => {
     if (!dragging) return undefined;
     const prevSelect = document.body.style.userSelect;
@@ -175,7 +163,7 @@ export default function App() {
   };
 
   const resetProgress = () => {
-    if (typeof window !== 'undefined' && !window.confirm('Réinitialiser toute la progression (chapitres terminés et chapitres visités) ? Les notes, le canvas et les calculateurs sont conservés.')) return;
+    if (typeof window !== 'undefined' && !window.confirm('Réinitialiser toute la progression (chapitres maîtrisés et visités) ? Vos notes, tracés et calculs restent conservés.')) return;
     setRawProgress({ completed: {}, visited: {} });
   };
 
@@ -239,7 +227,7 @@ export default function App() {
       updateUi((prev) => ({ split: clampSplit(prev.split + step) }));
     } else if (e.key === 'Home') {
       e.preventDefault();
-      updateUi({ split: 30 });
+      updateUi({ split: 32 });
     } else if (e.key === 'End') {
       e.preventDefault();
       updateUi({ split: 72 });
@@ -247,7 +235,7 @@ export default function App() {
   };
 
   const courseStyle = ui.mode === 'split'
-    ? { flex: `0 0 calc(${ui.split}% - 3px)`, width: `calc(${ui.split}% - 3px)` }
+    ? { flex: `0 0 calc(${ui.split}% - 5px)`, width: `calc(${ui.split}% - 5px)` }
     : { flex: '1 1 0%' };
   const workspaceStyle = { flex: '1 1 0%' };
 
@@ -263,12 +251,12 @@ export default function App() {
         onToggleSidebar={() => setSidebarOpen((v) => !v)}
         mode={ui.mode}
         onModeChange={changeMode}
-        paletteId={paletteId}
-        palettes={PALETTES}
-        onSelectPalette={setStoredPalette}
+        worldId={worldId}
+        worlds={MATH_WORLDS}
+        onSelectWorld={setStoredWorld}
       />
 
-      <div className="flex flex-1 min-h-0 min-w-0 relative">
+      <div className="flex flex-1 min-h-0 min-w-0 relative math-desk-bg">
         {sidebarOpen && (
           <div
             className="sidebar-scrim"
@@ -292,10 +280,10 @@ export default function App() {
         <main
           ref={mainRef}
           className={`main-area ${ui.mode === 'split' ? 'is-split' : ''}`}
-          aria-label="Espace de travail"
+          aria-label="Espace d’étude"
         >
           {ui.mode !== 'atelier' && (
-            <section className="course-pane" style={courseStyle} aria-label="Cours">
+            <section className="course-pane" style={courseStyle} aria-label="Cours de Recherche Opérationnelle">
               <CoursePanel
                 key={`${chapter.id}:${ui.section}`}
                 chapter={chapter}
@@ -314,21 +302,21 @@ export default function App() {
               className={`splitter ${dragging ? 'is-dragging' : ''}`}
               role="separator"
               aria-orientation="vertical"
-              aria-label="Ajuster la largeur entre le cours et l’atelier"
-              aria-valuemin={30}
+              aria-label="Ajuster la largeur entre le cours et la table de travail"
+              aria-valuemin={32}
               aria-valuemax={72}
               aria-valuenow={Math.round(ui.split)}
               tabIndex={0}
               onPointerDown={startDrag}
               onKeyDown={onSplitterKey}
-              title="Glisser pour redimensionner (ou flèches gauche / droite)"
+              title="Glisser pour ajuster la largeur"
             >
-              <span className="sr-only">Séparateur cours / atelier</span>
+              <span className="sr-only">Séparateur cours et table de travail</span>
             </div>
           )}
 
           {ui.mode !== 'cours' && (
-            <section className="workspace-pane" style={workspaceStyle} aria-label="Atelier interactif">
+            <section className="workspace-pane" style={workspaceStyle} aria-label="Table de travail mathématique">
               <Workspace
                 chapter={chapter}
                 rightTab={ui.rightTab}
@@ -340,7 +328,7 @@ export default function App() {
                 request={pending}
                 onConsumed={consumePending}
                 onDispatch={openWorkspace}
-                theme={paletteId}
+                theme={worldId}
               />
             </section>
           )}

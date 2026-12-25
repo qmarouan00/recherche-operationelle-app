@@ -7,7 +7,8 @@ import {
   useElementSize, setupHiDpi, palette, downloadCanvasPng, fmtCoord, fmtValue, roundRect,
 } from '../../lib/draw.js';
 
-const LINE_COLORS = ['#2dd4bf', '#60a5fa', '#fbbf24', '#a78bfa', '#fb7185', '#34d399', '#f97316', '#38bdf8'];
+const LINE_COLORS_LIGHT = ['#1d4ed8', '#0d7a5f', '#be123c', '#6d28d9', '#0f766e', '#b45309', '#0369a1', '#9333ea'];
+const LINE_COLORS_DARK = ['#6ec6f0', '#52d19c', '#f48585', '#c4b5fd', '#5eead4', '#f5b942', '#7dd3fc', '#f0abfc'];
 
 function fromPreset(key) {
   const p = PLAN_PRESETS[key] || PLAN_PRESETS['cours-unique'];
@@ -184,8 +185,9 @@ export default function PlanEditor({ request, onConsumed, onDispatch, theme }) {
       ctx.restore();
     };
 
+    const lineColors = theme === 'tableau' ? LINE_COLORS_DARK : LINE_COLORS_LIGHT;
     plan.constraints.forEach((con, i) => {
-      drawImplicitLine(con.a, con.b, con.c, { color: LINE_COLORS[i % LINE_COLORS.length], width: 2 });
+      drawImplicitLine(con.a, con.b, con.c, { color: lineColors[i % lineColors.length], width: 2 });
     });
 
     // --- Droite d'iso-objectif passant par l'optimum ---

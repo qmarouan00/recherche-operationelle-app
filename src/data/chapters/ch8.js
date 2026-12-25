@@ -159,7 +159,10 @@ L’algorithme de Kruskal est un algorithme **glouton** : à chaque étape, il c
       difficulty: 'Facile',
       statement: String.raw`On considère le graphe non orienté $G = (V, E)$ de sommets $V = \{a,b,c,d,e,f,g,h,i\}$ et d’arêtes :
 
-$$E = \big\{\{a,b\},\ \{a,c\},\ \{b,c\},\ \{b,d\},\ \{c,d\},\ \{d,e\},\ \{e,f\},\ \{e,g\},\ \{f,g\},\ \{h,i\}\big\}.$$
+$$\begin{aligned}
+E = \big\{&\{a,b\},\ \{a,c\},\ \{b,c\},\ \{b,d\},\ \{c,d\},\\
+&\{d,e\},\ \{e,f\},\ \{e,g\},\ \{f,g\},\ \{h,i\}\big\}.
+\end{aligned}$$
 
 1. Donner le nombre de sommets $n$ et le nombre d’arêtes $m$.
 2. Compléter le tableau des degrés, puis vérifier que la somme des degrés vaut $2m$.
