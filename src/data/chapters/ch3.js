@@ -3,7 +3,7 @@ export default {
   number: 3,
   pillarId: 'p2',
   title: 'Forme standard et solutions de base réalisables',
-  subtitle: 'Mettre un PL sous forme canonique et comprendre les sommets algébriques',
+  subtitle: 'Mettre un PL sous forme standard et comprendre les sommets algébriques',
   duration: '50 min',
   source: 'RO_03 · TD2 (partie B)',
   description:
@@ -39,7 +39,7 @@ export default {
 `,
   essentiel: String.raw`## Pourquoi une forme standard ?
 
-La méthode du simplexe ne sait résoudre que des problèmes d’un type très précis. La **forme standard** (ou forme canonique) est le format commun dans lequel on transforme tout programme linéaire avant de l’attaquer.
+La méthode du simplexe ne sait résoudre que des problèmes d’un type très précis. La **forme standard** est le format commun dans lequel on transforme tout programme linéaire avant de l’attaquer.
 
 :::def Forme standard
 Un programme linéaire est sous **forme standard** si :
@@ -170,7 +170,7 @@ La meilleure SBR est donc $(x_1,x_2,x_3,x_4) = (2,2,0,0)$ avec $Z_{\max} = 28$, 
 
 ### 4. Vérification par le graphique
 
-Les droites frontières $x_1+2x_2=6$ et $2x_1+x_2=6$ se coupent en $(2,2)$. Leurs intersections avec les axes donnent $(6,0)$ pour la seconde et $(0,6)$ pour la première ; avec $x_1 = 0$ et $x_2 = 0$, les sommets réalisables sont $(0,0)$, $(3,0)$ (intersection de $x_1+2x_2=6$ avec $x_2=0$), $(0,3)$ et $(2,2)$.
+Les droites frontières $x_1+2x_2=6$ et $2x_1+x_2=6$ se coupent en $(2,2)$. Leurs intersections avec les axes donnent $(6,0)$ et $(0,3)$ pour la première ($x_1+2x_2=6$), et $(3,0)$ et $(0,6)$ pour la seconde ($2x_1+x_2=6$) ; avec $x_1 = 0$ et $x_2 = 0$, les sommets réalisables sont $(0,0)$, $(3,0)$ (intersection de $2x_1+x_2=6$ avec $x_2=0$), $(0,3)$ (intersection de $x_1+2x_2=6$ avec $x_1=0$) et $(2,2)$.
 
 ## Adjacence et dégénérescence
 

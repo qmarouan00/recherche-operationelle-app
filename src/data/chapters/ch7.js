@@ -69,7 +69,7 @@ Soit $z^*$ la valeur optimale du PNE et $z'$ la valeur optimale de sa relaxation
 - Pour une **minimisation** : $z^* \ge z'$ (la relaxation fournit une **borne inférieure**).
 - Si la solution optimale de la relaxation est **entière**, alors c’est aussi une solution optimale du PNE.
 - Si la relaxation est **non réalisable** ou **non bornée**, alors le PNE l’est aussi.
-- Si la relaxation est réalisable et bornée, le PNE l’est aussi (il y a un nombre fini de solutions entières), mais sa résolution reste nécessaire.
+- Si la relaxation est réalisable et bornée, elle fournit une borne finie sur $z^*$, mais ne garantit pas l’existence d’une solution entière réalisable (un PNE peut être infaisable même si sa relaxation est réalisable et bornée).
 :::
 
 ### Pourquoi l’arrondi ne suffit pas
@@ -346,7 +346,7 @@ La solution est **entière** : on met à jour l’incumbent $\underline{Z} = 7$ 
 
 $$x' = \left(\frac{7}{4}\,;\,2\right), \qquad Z_5 = 3\left(\frac{7}{4}\right) + 2 = \frac{21}{4} + 2 = \frac{29}{4} = 7{,}25.$$
 
-Comme $7{,}25 > 7 = \underline{Z}$, ce nœud peut encore contenir une solution entière de valeur $8$ au mieux (valeur entière $\le 7{,}25$). On ne l’élague pas. $x_1$ est fractionnaire : on branche sur $x_1$ en $x_1 \le 1$ ($P_6$) et $x_1 \ge 2$ ($P_7$).`,
+Comme $7{,}25 > 7 = \underline{Z}$, la méthode du cours ne coupe pas $P_5$ sur la borne continue et poursuit le branchement (remarque : comme $Z = 3x_1 + x_2$ est à coefficients entiers, toute solution entière dans $P_5$ a une valeur entière $\le \lfloor 7{,}25 \rfloor = 7$, qui ne pourrait de toute façon pas dépasser strictement $7$). $x_1$ est fractionnaire : on branche sur $x_1$ en $x_1 \le 1$ ($P_6$) et $x_1 \ge 2$ ($P_7$).`,
         },
         {
           title: 'Nœuds P6 et P7',

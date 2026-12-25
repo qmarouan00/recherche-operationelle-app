@@ -63,7 +63,7 @@ Pour un sommet source $S$, on maintient une **distance provisoire** $dist[v]$ (i
 :::methode Relâcher une arête $(u,v)$ de poids $w$
 Calculer $dist[u] + w$. Si
 $$dist[u] + w < dist[v],$$
-alors on **met à jour** : $dist[v] \leftarrow dist[u] + w$ et $pred[v] \leftarrow u$. Sinon, on ne change rien (l’inégalité doit être **strictement** vérifiée ; si $dist[u]+\infty$, le calcul reste infini).
+alors on **met à jour** : $dist[v] \leftarrow dist[u] + w$ et $pred[v] \leftarrow u$. Sinon, on ne change rien (l’inégalité doit être **strictement** vérifiée ; si $dist[u] = +\infty$, le calcul reste infini).
 :::
 
 ## Dijkstra
@@ -134,7 +134,7 @@ Dans le TD1, une fois $S$ traité, les distances provisoires sont mises à jour 
 
 Un plus court chemin n’a pas besoin d’être simple s’il existe des poids négatifs, mais en l’absence de cycle de poids négatif, il existe toujours un plus court chemin simple, contenant au plus $n-1$ arcs. Après $k$ passes, l’algorithme connaît donc les plus courts chemins utilisant au plus $k$ arcs. D’où $n-1$ passes suffisent.
 
-Dans le TD2, l’ordre de relâchement des arcs est celui du tableau du corrigé : $C \to D$, $B \to C$, $A \to C$, $A \to B$, $S \to B$, $S \to A$. Le corrigé imprime une coquille à la passe 2 du tableau (colonne $B$ : 8 au lieu de 3) ; le détail de la correction donne bien $B = 5 - 2 = 3$, valeur reprise dans les passes suivantes.
+Dans le TD2, l’ordre de relâchement des arcs imposé par l’énoncé est : $C \to D$, $B \to C$, $A \to C$, $A \to B$, $S \to B$, $S \to A$ (le corrigé omet $A \to C$ dans l’en-tête récapitulatif, mais l’applique bien dans le tableau, où $C$ passe à $9$ puis $B$ à $5 - 2 = 3$ dès la passe 2).
 
 ## Kruskal : lecture des composantes
 
@@ -157,32 +157,37 @@ L’algorithme de Kruskal est un algorithme **glouton** : à chaque étape, il c
       source: 'TD1 Graphes · Exercice 1',
       tags: ['Graphes', 'Vocabulaire', 'Degrés'],
       difficulty: 'Facile',
-      statement: String.raw`On considère un graphe non orienté $G$ à 9 sommets nommés $a,b,c,d,e,f,g,h,i$ et 10 arêtes. Les degrés relevés sur le dessin sont :
+      statement: String.raw`On considère le graphe non orienté $G = (V, E)$ de sommets $V = \{a,b,c,d,e,f,g,h,i\}$ et d’arêtes :
+
+$$E = \big\{\{a,b\},\ \{a,c\},\ \{b,c\},\ \{b,d\},\ \{c,d\},\ \{d,e\},\ \{e,f\},\ \{e,g\},\ \{f,g\},\ \{h,i\}\big\}.$$
+
+1. Donner le nombre de sommets $n$ et le nombre d’arêtes $m$.
+2. Compléter le tableau des degrés, puis vérifier que la somme des degrés vaut $2m$.
+3. Quels sont les voisins de $d$ ?
+4. Donner un chemin de $a$ à $g$. Quelle est sa longueur ?
+5. Citer un cycle passant par le sommet $e$.
+6. Le graphe est-il connexe ? Si non, donner ses composantes connexes.
+7. Combien de sommets de degré impair compte-t-il ? Ce nombre pouvait-il être impair ? Justifier.`,
+      solution: [
+        {
+          title: 'Nombre de sommets, arêtes et tableau des degrés',
+          body: String.raw`On compte $n = 9$ sommets et $m = 10$ arêtes. En comptant le nombre d’arêtes incidentes à chaque sommet :
 
 | Sommet | a | b | c | d | e | f | g | h | i |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Degré | 2 | 3 | 3 | 3 | 3 | 2 | 2 | 1 | 1 |
 
-Le sommet $d$ est relié à $b$, $c$ et $e$ ; le cycle $e-f-g-e$ apparaît dans le dessin ; les sommets $h$ et $i$ sont reliés entre eux mais à aucun autre sommet.
-
-1. Donner le nombre de sommets $n$ et d’arêtes $m$, puis vérifier la somme des degrés.
-2. Quels sont les voisins de $d$ ? Donner un cycle passant par $e$.
-3. Le graphe est-il connexe ? Donner ses composantes connexes.
-4. Combien de sommets de degré impair compte-t-il ? Ce nombre pouvait-il être impair ? Justifier.`,
-      solution: [
-        {
-          title: 'Nombre de sommets, arêtes et somme des degrés',
-          body: String.raw`$n = 9$ sommets et $m = 10$ arêtes. La somme des degrés vaut :
+La somme des degrés vaut :
 
 $$2+3+3+3+3+2+2+1+1 = 20 = 2 \times 10 = 2m.$$
 
 La formule $\sum_v d(v) = 2m$ est bien vérifiée.`,
         },
         {
-          title: 'Voisins et cycle',
-          body: String.raw`Les voisins de $d$ sont ses sommets adjacents : $b$, $c$ et $e$.
-
-Le cycle $e-f-g-e$ passe par $e$ : c’est un chemin fermé de longueur 3 dont les sommets sont distincts (sauf $e$ au départ et à l’arrivée).`,
+          title: 'Voisins de d, chemin de a à g et cycle par e',
+          body: String.raw`- **Voisins de $d$** : ses sommets adjacents sont $b$, $c$ et $e$.
+- **Chemin de $a$ à $g$** : par exemple $a - c - d - e - g$ (ou $a - b - d - e - g$), de **longueur $4$** ($4$ arêtes).
+- **Cycle passant par $e$** : $e - f - g - e$, chemin fermé de longueur $3$ dont les sommets sont distincts hormis $e$ au départ et à l’arrivée.`,
         },
         {
           title: 'Connexité et composantes',
@@ -197,7 +202,7 @@ $$\{a,b,c,d,e,f,g\} \quad \text{et} \quad \{h,i\}.$$`,
 Ce nombre est nécessairement **pair** : $\sum_v d(v) = 2m$ est pair ; la somme des degrés pairs est paire, donc la somme des degrés impairs est paire. Or une somme de nombres impairs n’est paire que si le nombre de termes est pair.`,
         },
       ],
-      answer: String.raw`$n=9$, $m=10$, $\sum d(v)=20=2m$. Voisins de $d$ : $b,c,e$. Cycle : $e-f-g-e$. Non connexe : $\{a,b,c,d,e,f,g\}$ et $\{h,i\}$. 6 sommets de degré impair (nombre toujours pair).`,
+      answer: String.raw`$n=9$, $m=10$, $\sum d(v)=20=2m$. Voisins de $d$ : $b,c,e$. Chemin de $a$ à $g$ : $a-c-d-e-g$ (longueur 4). Cycle : $e-f-g-e$. Non connexe : $\{a,b,c,d,e,f,g\}$ et $\{h,i\}$. 6 sommets de degré impair (nombre toujours pair).`,
     },
     {
       id: 'ch8-ex2',
@@ -357,7 +362,7 @@ Détail des mises à jour, dans l’ordre imposé des arcs :
 - **Passe 4** : $C\to D$ : $6+2=8$ (améliore 11) ; aucun autre changement.
 - **Passe 5** : aucune distance ne change : les distances sont définitives.
 
-Le corrigé du TD2 comporte une coquille dans le tableau de la passe 2 (colonne $B$ notée 8) ; le détail de la correction donne bien $B=5-2=3$, valeur cohérente avec la suite.`,
+Note : l’en-tête du corrigé TD2 omet $A \to C$ dans la liste des arcs, mais l’énoncé officiel et le tableau du corrigé incluent bien cet arc ($C$ passe à $9$ en passe 2).`,
         },
         {
           title: 'Plus court chemin de S à D',

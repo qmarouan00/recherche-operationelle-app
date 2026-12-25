@@ -93,7 +93,7 @@ $$\max Z = -\min(-Z) \qquad \text{et} \qquad \min Z = -\max(-Z).$$
 
 Cette transformation sera utile pour appliquer le simplexe (qui travaille par défaut sur une maximisation).
 `,
-  details: String.raw`## Exemple guidé 1 — Atelier de fabrication (TD1, exercice 1 du cours)
+  details: String.raw`## Exemple guidé 1 — Atelier de fabrication (cours RO_01, Exemple 1)
 
 Un atelier fabrique deux produits à partir de trois ressources. On note $x_1$ le nombre de produits du type 1 et $x_2$ le nombre de produits du type 2.
 
@@ -109,7 +109,7 @@ $$2x_2 \le 12 \iff x_2 \le 6$$
 $$3x_1 + 2x_2 \le 18$$
 $$x_1, x_2 \ge 0$$
 
-**Lecture des contraintes :** la première limite la quantité de produit 1, la deuxième limite la quantité de produit 2, la troisième est une contrainte commune aux deux produits (ressource partagée). On résoudra ce modèle graphiquement au chapitre 2 : l’optimum est $(x_1,x_2) = (2,6)$ avec $Z_{\max} = 36$.
+**Lecture des contraintes :** la première limite la quantité de produit 1 (produit A), la deuxième limite la quantité de produit 2 (produit B), la troisième est une contrainte commune aux deux produits (ressource partagée). Par résolution graphique (accessible via le preset correspondant du Plan 2D), l’optimum est $(x_1,x_2) = (2,6)$ avec $Z_{\max} = 36$.
 
 ## Exemple guidé 2 — Deux produits, deux ressources (cours)
 

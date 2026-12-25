@@ -241,14 +241,14 @@ $$\max Z = 4x_1 + 2x_2 \quad \text{s.c.} \quad 2x_1 + x_2 \le 9,\quad x_1 + 2x_2
 
 | Itération | Base | $x_1$ | $x_2$ | $e_1$ | $e_2$ | $C$ |
 | --- | --- | --- | --- | --- | --- | --- |
-| initiale | $e_1$ | $2$ | $1$ | $1$ | $0$ | $9$ |
-| initiale | $e_2$ | $1$ | $2$ | $0$ | $1$ | $9$ |
-| initiale | $-Z$ | $4$ | $2$ | $0$ | $0$ | $0$ |
-| après pivot | $x_1$ | $1$ | $0$ | $2/3$ | $-1/3$ | $3$ |
-| après pivot | $x_2$ | $0$ | $1$ | $-1/3$ | $2/3$ | $3$ |
-| après pivot | $-Z$ | $0$ | $0$ | $-2$ | $0$ | $-18$ |
+| Itération $n$ | $x_1$ | $1$ | $1/2$ | $1/2$ | $0$ | $9/2$ |
+| Itération $n$ | $e_2$ | $0$ | $3/2$ | $-1/2$ | $1$ | $9/2$ |
+| Itération $n$ | $-Z$ | $0$ | $0$ | $-2$ | $0$ | $-18$ |
+| Itération $n+1$ | $x_1$ | $1$ | $0$ | $2/3$ | $-1/3$ | $3$ |
+| Itération $n+1$ | $x_2$ | $0$ | $1$ | $-1/3$ | $2/3$ | $3$ |
+| Itération $n+1$ | $-Z$ | $0$ | $0$ | $-2$ | $0$ | $-18$ |
 
-Tous les coefficients de $-Z$ sont négatifs ou nuls, mais la variable hors base $e_2$ a un coefficient **nul** dans la ligne $-Z$ : on peut faire entrer $e_2$ sans changer $Z$. On obtient une autre SBR optimale (par exemple $(4{,}5\,;\,0)$), et par convexité tout le segment entre les deux sommets est optimal. $Z_{\max} = 18$.
+À l’itération $n$, tous les coefficients de $-Z$ sont négatifs ou nuls (sommet $(4{,}5\,;\,0)$, $Z_{\max} = 18$), mais la variable hors base $x_2$ a un coefficient **nul** dans la ligne $-Z$ : on peut faire entrer $x_2$ (pivot $3/2$, $e_2$ sort) sans changer $Z$. On obtient une autre SBR optimale $(3\,;\,3)$ à l’itération $n+1$ (où $e_2$, désormais hors base, a aussi un coefficient nul), et par convexité tout le segment entre les deux sommets est optimal. $Z_{\max} = 18$.
 
 ## Cas 4 — solution non bornée (RO_04)
 
@@ -474,7 +474,7 @@ $$x_1 + 2x_2 + e_2 = 9.$$
           title: 'Optimalité et infinité de solutions',
           body: String.raw`Tous les coefficients de $-Z$ sont négatifs ou nuls : la solution est optimale, avec $x_1 = 9/2$, $x_2 = 0$, $e_1 = 0$, $e_2 = 9/2$ et $Z_{\max} = 18$.
 
-Cependant, la variable **hors base** $e_2$ a un coefficient **nul** dans la ligne $-Z$. En faisant entrer $e_2$ (colonne à pivot $3/2$ dans la ligne $e_2$), on obtient une autre SBR optimale sans modifier $Z$ :
+Cependant, la variable **hors base** $x_2$ a un coefficient **nul** dans la ligne $-Z$. En faisant entrer $x_2$ (colonne à pivot $3/2$ dans la ligne $e_2$, qui sort de la base), on obtient une autre SBR optimale sans modifier $Z$ :
 
 | Base | $x_1$ | $x_2$ | $e_1$ | $e_2$ | $C$ |
 | --- | --- | --- | --- | --- | --- |
@@ -487,7 +487,7 @@ On lit la seconde solution optimale $(x_1,x_2) = (3,3)$, $Z = 18$. Toute combina
 $$(x_1,x_2) = \lambda(9/2, 0) + (1-\lambda)(3,3), \quad 0 \le \lambda \le 1.$$`,
         },
       ],
-      answer: String.raw`Optimum $Z_{\max} = 18$ atteint sur tout le segment entre $(9/2\,;\,0)$ et $(3\,;\,3)$ ; infinité de solutions optimales (coefficient nul de $e_2$ dans la ligne $-Z$).`,
+      answer: String.raw`Optimum $Z_{\max} = 18$ atteint sur tout le segment entre $(9/2\,;\,0)$ et $(3\,;\,3)$ ; infinité de solutions optimales (coefficient nul de la variable hors base $x_2$ dans la ligne $-Z$).`,
     },
     {
       id: 'ch4-ex4',

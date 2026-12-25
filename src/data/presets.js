@@ -24,9 +24,12 @@ export const PLAN_PRESETS = {
   },
   'cours-non-borne': {
     label: 'Cours RO_02 — solution non bornée',
-    objective: { sense: 'max', c1: 2, c2: 1 },
-    constraints: [{ a: 1, b: 1, op: '>=', c: 2 }],
-    note: 'La région est non bornée et Z croît indéfiniment.',
+    objective: { sense: 'max', c1: 3, c2: 2 },
+    constraints: [
+      { a: 2, b: 1, op: '>=', c: 9 },
+      { a: 1, b: 2, op: '>=', c: 9 },
+    ],
+    note: 'La région est non bornée et Z croît indéfiniment (RO_02, exemple 3).',
   },
   'cours-infeasible': {
     label: 'Cours RO_02 — problème non réalisable',
@@ -80,7 +83,7 @@ export const PLAN_PRESETS = {
     note: 'Maximum en (2 ; 5), Z = 31.',
   },
   'ch1-ex1': {
-    label: 'TD1 Ex.1 — atelier (x1 chaises, x2 tables)',
+    label: 'Cours RO_01 Ex.1 — atelier (produits A et B)',
     objective: { sense: 'max', c1: 3, c2: 5 },
     constraints: [
       { a: 1, b: 0, op: '<=', c: 4 },
@@ -326,7 +329,7 @@ export const DUAL_PRESETS = {
   },
   'ro05-ex': {
     label: 'RO_05 — exemple (3 produits, 3 ressources)',
-    source: 'RO_05 · Interprétation économique',
+    source: 'RO_05 · Théorème des écarts complémentaires',
     primal: {
       sense: 'max',
       c: [60, 30, 20],

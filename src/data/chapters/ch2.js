@@ -72,8 +72,8 @@ Si le domaine réalisable est **non vide et borné**, l’optimum est toujours a
 
 | Cas | Domaine réalisable | Comportement de $Z$ | Conclusion |
 | --- | --- | --- | --- |
-| 1. Optimum unique | Non vide, borné | Un seul sommet optimal | Solution unique $(x_1^*,x_2^*)$ |
-| 2. Infinité de solutions optimales | Non vide, borné | Iso-objectif parallèle à une arête optimale | Tout un segment de points optimaux |
+| 1. Optimum unique | Non vide (borné ou non) | Un seul sommet optimal | Solution unique $(x_1^*,x_2^*)$ |
+| 2. Infinité de solutions optimales | Non vide (borné ou non) | Iso-objectif parallèle à une arête optimale | Tout un segment de points optimaux |
 | 3. Solution non bornée | Non vide, non borné | $Z$ peut croître (max) ou décroître (min) sans limite | Pas de valeur optimale finie |
 | 4. Problème infaisable | Vide | — | Aucune solution réalisable |
 `,
@@ -356,6 +356,10 @@ La contrainte $3x_1 + 2x_2 \le -20$ exige au contraire que cette même quantité
         {
           title: 'Conclusion',
           body: String.raw`Le domaine réalisable est vide : le problème est **infaisable**. Aucune valeur de $Z$ ne peut être calculée.
+
+:::note Différence entre l’énoncé TD2 et le corrigé
+L’énoncé original (Td2.pdf) porte $3x_1 - 2x_2 \le -20$, tandis que TD2 Correction.pdf imprime $3x_1 + 2x_2 \le -20$. Dans les deux cas le problème est **infaisable** dans le quadrant $x_1, x_2 \ge 0$ : avec $3x_1 - 2x_2 \le -20$, on obtient $x_2 \ge 1{,}5x_1 + 10$ alors que $-2x_1 + 3x_2 \le 9$ impose $x_2 \le \frac{2}{3}x_1 + 3$, d’où $\frac{5}{6}x_1 \le -7$ ($x_1 \le -8{,}4$), ce qui est incompatible avec $x_1 \ge 0$.
+:::
 
 :::piege
 Même si la première contrainte $-2x_1 + 3x_2 \le 9$ possède des points réalisables dans le quadrant positif, **toutes** les contraintes doivent être satisfaites simultanément.

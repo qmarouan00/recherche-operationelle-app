@@ -187,7 +187,7 @@ $$y_1 \ge 0,\quad y_2 \text{ libre},\quad y_3 \le 0.$$
 
 :::piege Pièges classiques
 - **Ne pas inverser le sens** : pour un primal MAX, une contrainte $\le$ donne $y_i \ge 0$ (et non $y_i \le 0$).
-- **Ne pas oublier les variables libres** : une variable $y_i$ libre correspond à une contrainte d’égalité dans le dual.
+- **Ne pas oublier les variables libres** : une variable duale $y_i$ libre (sans restriction de signe) correspond à une contrainte d’égalité dans le **primal**, et une variable primale $x_j$ libre correspond à une contrainte d’égalité dans le **dual**.
 - **Le dual d’un primal MIN est un MAX** (et réciproquement).
 - Les coefficients de l’objectif dual sont les **seconds membres** du primal, pas ses coefficients objectif.
 :::
@@ -261,7 +261,7 @@ Les variables duales optimales $y_i^*$ s’interprètent comme les **prix d’om
       tags: ['Dual', 'Modélisation'],
       difficulty: 'Moyen',
       canvas: { tab: 'calculs', preset: 'td4-ex1-p1', sub: 'dual' },
-      statement: String.raw`Une entreprise dispose de trois lots d’armes différents. Elle veut déterminer les fractions $x_1, x_2, x_3$ de chaque lot à acheter pour satisfaire ses besoins au moindre coût.
+      statement: String.raw`Un pays désire accroître son potentiel d’armement. Des marchands lui proposent trois lots d’armes différents ; il veut déterminer les fractions $x_1, x_2, x_3$ de chaque lot à acheter pour satisfaire ses besoins au moindre coût (en millions de dollars).
 
 | Ressource / Besoin | Lot 1 | Lot 2 | Lot 3 | Besoin minimal |
 | --- | --- | --- | --- | --- |
@@ -270,12 +270,12 @@ Les variables duales optimales $y_i^*$ s’interprètent comme les **prix d’om
 | Chars | 10 | 20 | 15 | 100 |
 | Mitrailleuses | 100 | 80 | 150 | 400 |
 | Bazookas | 80 | 120 | 200 | 400 |
-| Coût d’achat | 10 | 12 | 15 | — |
+| Coût d’achat (M USD) | 10 | 12 | 15 | — |
 
 Les variables $x_1, x_2, x_3$ représentent les fractions de chaque lot achetées et sont non négatives.
 
 1. Formuler le programme primal $(P_1)$.
-2. Écrire son programme dual $(P_2)$ et interpréter les variables duales $y_1, \dots, y_5$.`,
+2. Un fabricant produisant ces armes à la demande veut fixer ses prix de vente unitaires $y_1, \dots, y_5$ afin de concurrencer les marchands de lots tout en maximisant son revenu. Formuler son programme $(P_2)$, puis indiquer la nature de $(P_2)$ par rapport à $(P_1)$.`,
       solution: [
         {
           title: 'Primal (P1)',
@@ -314,10 +314,10 @@ $$y_1, y_2, y_3, y_4, y_5 \ge 0.$$`,
         },
         {
           title: 'Interprétation économique',
-          body: String.raw`$y_1, y_2, y_3, y_4, y_5$ peuvent être vues comme des **prix** associés aux besoins (fusil, grenade, char, mitrailleuse, bazooka) : le dual cherche à maximiser la valeur totale des besoins satisfaits, sous la contrainte que cette valorisation ne dépasse pas le coût de chaque lot. C’est le programme de l’acheteur/planificateur dual du cours.
+          body: String.raw`$y_1, y_2, y_3, y_4, y_5$ sont les **prix de vente unitaires** fixés par le fabricant pour chaque type d’arme (fusil, grenade, char, mitrailleuse, bazooka) : $(P_2)$ est le programme du **fabricant** qui maximise son chiffre d’affaires total sur les besoins du pays, tout en restant compétitif face au prix de chacun des trois lots proposés par les marchands.
 
 :::exam
-$P_2$ est bien le dual de $P_1$ : les dimensions sont transposées ($5$ variables duales pour $5$ contraintes primales, $3$ contraintes duales pour $3$ variables primales).
+$P_2$ est exactement le **dual** de $P_1$ : les dimensions sont transposées ($5$ variables duales pour $5$ contraintes primales, $3$ contraintes duales pour $3$ variables primales).
 :::`,
         },
       ],
@@ -325,7 +325,7 @@ $P_2$ est bien le dual de $P_1$ : les dimensions sont transposées ($5$ variable
     },
     {
       id: 'ch5-ex2',
-      title: 'Dual, simplexe dual et retour au primal (TD4 · Exercice 4)',
+      title: 'Dual, simplexe sur le dual et retour au primal (TD4 · Exercice 4)',
       source: 'TD4 · Exercice 4',
       tags: ['Dual', 'Simplexe', 'Écarts complémentaires'],
       difficulty: 'Difficile',
@@ -352,7 +352,7 @@ $$y_1 + 8y_2 + 6y_3 \le 1$$
 $$y_1, y_2, y_3 \ge 0.$$`,
         },
         {
-          title: 'Simplexe dual — forme standard et tableau initial',
+          title: 'Simplexe appliqué au dual — forme standard et tableau initial',
           body: String.raw`On ajoute $e_1, e_2 \ge 0$ :
 
 $$\max w = 12y_1 + 74y_2 + 24y_3 + 0e_1 + 0e_2$$
