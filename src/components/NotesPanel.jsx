@@ -118,69 +118,62 @@ export default function NotesPanel({ chapter }) {
 
   return (
     <div className="flex flex-col h-full min-h-0">
-      {/* En-tête notes */}
-      <div className="flex-none px-3.5 pt-3 pb-2.5 border-b border-line space-y-2">
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <div className="text-[12.5px] font-bold text-ink flex items-center gap-1.5">
-              <FileText size={14} style={{ color: 'var(--c-accent)' }} />
-              Bloc-notes Markdown
-            </div>
-            <div className="text-[10.5px] text-mut mt-0.5 truncate">Chapitre {chapter.number} · {chapter.title}</div>
-          </div>
-          <span
-            className="chip shrink-0"
-            style={{ color: 'var(--c-good)', borderColor: 'color-mix(in srgb, var(--c-good) 35%, transparent)', background: 'color-mix(in srgb, var(--c-good) 9%, transparent)' }}
-            title="Les notes sont enregistrées automatiquement dans le stockage local du navigateur"
-          >
-            <CheckCircle2 size={11} /> Enregistré
-          </span>
+      {/* Barre d'outils compacte */}
+      <div
+        className="flex-none px-3 py-2 border-b border-line flex items-center gap-2 flex-wrap"
+        style={{ background: 'var(--surface)' }}
+      >
+        <div className="seg" role="tablist" aria-label="Mode d’affichage des notes">
+          {MODES.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              role="tab"
+              aria-selected={mode === m.id}
+              className={mode === m.id ? 'is-active' : ''}
+              onClick={() => setMode(m.id)}
+              title={m.label}
+            >
+              <m.icon size={12} />
+              <span className="text-[11.5px]">{m.label}</span>
+            </button>
+          ))}
         </div>
 
-        <div className="flex items-center gap-1.5 flex-wrap">
+        {mode !== 'preview' && (
+          <div className="flex items-center gap-0.5">
+            <button type="button" className="tool-btn" title="Gras (**texte**)" onClick={() => insertText('**', '**', 'texte en gras')}>
+              <Bold size={13} />
+            </button>
+            <button type="button" className="tool-btn" title="Titre (## Titre)" onClick={() => insertText('\n## ', '\n', 'Titre')}>
+              <Heading2 size={14} />
+            </button>
+            <button type="button" className="tool-btn" title="Maths en ligne ($...$)" onClick={() => insertText('$', '$', 'x_1')}>
+              <Sigma size={13} />
+            </button>
+            <button type="button" className="tool-btn" title="Bloc maths ($$...$$)" onClick={() => insertText('\n$$\n', '\n$$\n', 'Z_{\\max} = ...')}>
+              <span className="font-mono text-[10px] font-semibold">$$</span>
+            </button>
+          </div>
+        )}
+
+        <div className="flex items-center gap-1 ml-auto flex-wrap">
           <button type="button" className="btn btn-xs" onClick={insertTemplate} title="Insérer le modèle de fiche à la position du curseur">
-            <Sparkles size={12} /> Modèle de fiche
+            <Sparkles size={11} /> Modèle
           </button>
           <button type="button" className="btn btn-xs" onClick={exportNotes} title="Télécharger vos notes au format Markdown">
-            <Download size={12} /> Exporter .md
+            <Download size={11} /> .md
           </button>
-          <button type="button" className="btn btn-xs btn-ghost" onClick={clearNotes} disabled={!content.trim()} title="Effacer les notes de ce chapitre" style={!content.trim() ? { opacity: 0.45, cursor: 'default' } : undefined}>
-            <Eraser size={12} /> Effacer
+          <button type="button" className="btn btn-xs btn-ghost" onClick={clearNotes} disabled={!content.trim()} title="Effacer les notes de ce chapitre" style={!content.trim() ? { opacity: 0.4, cursor: 'default' } : undefined}>
+            <Eraser size={11} />
           </button>
-          <span className="ml-auto text-[10.5px] font-mono text-mut">{wordCount} mot{wordCount > 1 ? 's' : ''} · {content.length} car.</span>
-        </div>
-
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <div className="seg" role="tablist" aria-label="Mode d’affichage des notes">
-            {MODES.map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                className={mode === m.id ? 'is-active' : ''}
-                onClick={() => setMode(m.id)}
-                title={m.label}
-              >
-                <m.icon size={12} />
-                <span className="text-[11.5px]">{m.label}</span>
-              </button>
-            ))}
-          </div>
-          {mode !== 'preview' && (
-            <div className="flex items-center gap-1 ml-auto">
-              <button type="button" className="tool-btn w-7! h-7!" title="Gras (**texte**)" onClick={() => insertText('**', '**', 'texte en gras')}>
-                <Bold size={13} />
-              </button>
-              <button type="button" className="tool-btn w-7! h-7!" title="Titre (## Titre)" onClick={() => insertText('\n## ', '\n', 'Titre')}>
-                <Heading2 size={14} />
-              </button>
-              <button type="button" className="tool-btn w-7! h-7!" title="Maths en ligne ($...$)" onClick={() => insertText('$', '$', 'x_1')}>
-                <Sigma size={13} />
-              </button>
-              <button type="button" className="tool-btn w-7! h-7!" title="Bloc maths ($$...$$)" onClick={() => insertText('\n$$\n', '\n$$\n', 'Z_{\\max} = ...')}>
-                <span className="font-mono text-[10px] font-bold">$$</span>
-              </button>
-            </div>
-          )}
+          <span
+            className="hidden sm:inline-flex items-center gap-1 font-mono text-[10.5px] text-mut tabular pl-1"
+            title="Enregistré automatiquement dans le navigateur"
+          >
+            <CheckCircle2 size={11} style={{ color: 'var(--green)' }} />
+            {wordCount}m
+          </span>
         </div>
       </div>
 

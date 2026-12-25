@@ -13,7 +13,12 @@ export default function CanvasPanel({ tab, setTab, request, onConsumed, onDispat
   const active = ['plan', 'graph', 'sketch'].includes(tab) ? tab : 'plan';
   return (
     <div className="flex flex-col h-full min-h-0">
-      <div className="flex-none flex items-center border-b border-line px-2 gap-1" style={{ minHeight: 40 }} role="tablist" aria-label="Outils du canvas">
+      <div
+        className="flex-none flex items-center border-b border-line px-2 gap-1"
+        style={{ height: 36, background: 'var(--surface)' }}
+        role="tablist"
+        aria-label="Outils du canvas"
+      >
         {TABS.map((t) => {
           const Icon = t.icon;
           return (
@@ -22,11 +27,11 @@ export default function CanvasPanel({ tab, setTab, request, onConsumed, onDispat
               type="button"
               role="tab"
               aria-selected={active === t.id}
-              className={`panel-tab flex-1 h-10! justify-center ${active === t.id ? 'is-active' : ''}`}
+              className={`panel-tab ${active === t.id ? 'is-active' : ''}`}
               onClick={() => setTab(t.id)}
               title={t.hint}
             >
-              <Icon size={14} />
+              <Icon size={13} />
               <span>{t.label}</span>
             </button>
           );

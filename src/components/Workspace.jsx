@@ -19,35 +19,32 @@ export default function Workspace({
   return (
     <section
       className="flex flex-col h-full min-h-0 flex-1 min-w-0"
-      style={{ background: 'var(--c-bg)' }}
+      style={{ background: 'var(--bg)' }}
       aria-label="Atelier interactif"
     >
-      <div
-        className="flex-none flex items-center border-b border-line px-2 gap-0.5"
-        style={{ background: 'var(--c-panel)', minHeight: 42 }}
-        role="tablist"
-        aria-label="Outils de l’atelier"
-      >
-        {TABS.map((t) => {
-          const Icon = t.icon;
-          const on = active === t.id;
-          return (
-            <button
-              key={t.id}
-              type="button"
-              role="tab"
-              aria-selected={on}
-              className={`panel-tab flex-1 h-10! justify-center ${on ? 'is-active' : ''}`}
-              onClick={() => onRightTabChange(t.id)}
-              title={t.hint}
-            >
-              <Icon size={14} />
-              <span>{t.label}</span>
-            </button>
-          );
-        })}
-        <span className="hidden lg:inline-flex ml-1.5 shrink-0" title="Chaque outil mémorise automatiquement son état dans le navigateur">
-          <span className="chip chip-accent">Atelier</span>
+      <div className="pg-toolbar" role="tablist" aria-label="Outils de l’atelier">
+        <div className="flex items-center h-full gap-1 min-w-0">
+          {TABS.map((t) => {
+            const Icon = t.icon;
+            const on = active === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                role="tab"
+                aria-selected={on}
+                className={`panel-tab ${on ? 'is-active' : ''}`}
+                onClick={() => onRightTabChange(t.id)}
+                title={t.hint}
+              >
+                <Icon size={13} />
+                <span>{t.label}</span>
+              </button>
+            );
+          })}
+        </div>
+        <span className="hidden lg:inline-block font-mono text-[11px] text-mut truncate">
+          Ch.{chapter.number}
         </span>
       </div>
 

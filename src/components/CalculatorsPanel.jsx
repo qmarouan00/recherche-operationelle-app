@@ -15,7 +15,7 @@ export default function CalculatorsPanel({ tab, setTab, request, onConsumed, onD
     <div className="flex flex-col h-full min-h-0">
       <div
         className="flex-none flex items-center border-b border-line px-2 gap-1"
-        style={{ minHeight: 40 }}
+        style={{ height: 36, background: 'var(--surface)' }}
         role="tablist"
         aria-label="Calculateurs"
       >
@@ -27,11 +27,11 @@ export default function CalculatorsPanel({ tab, setTab, request, onConsumed, onD
               type="button"
               role="tab"
               aria-selected={active === t.id}
-              className={`panel-tab flex-1 h-10! justify-center ${active === t.id ? 'is-active' : ''}`}
+              className={`panel-tab ${active === t.id ? 'is-active' : ''}`}
               onClick={() => setTab(t.id)}
               title={t.hint}
             >
-              <Icon size={14} />
+              <Icon size={13} />
               <span className="hidden sm:inline">{t.label}</span>
               <span className="sm:hidden">{t.short}</span>
             </button>

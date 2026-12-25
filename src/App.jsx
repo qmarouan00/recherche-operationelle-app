@@ -4,7 +4,21 @@ import Sidebar from './components/Sidebar.jsx';
 import CoursePanel from './components/CoursePanel.jsx';
 import Workspace from './components/Workspace.jsx';
 import { CHAPTERS, SECTIONS, getChapter } from './data/index.js';
-import { useStoredState } from './lib/storage.js';
+import { useStoredState, loadStored } from './lib/storage.js';
+
+export const PALETTES = [
+  { id: 'obsidian', name: 'Obsidian', group: 'dark', swatches: ['#0b0d12', '#181c26', '#4f8ef7'] },
+  { id: 'roast', name: 'Roast', group: 'dark', swatches: ['#100d0b', '#201a16', '#e09145'] },
+  { id: 'lagoon', name: 'Lagoon', group: 'dark', swatches: ['#06141a', '#0f2933', '#2dd4bf'] },
+  { id: 'ember', name: 'Ember', group: 'dark', swatches: ['#17100c', '#2a1c15', '#ff9d5c'] },
+  { id: 'daylight', name: 'Daylight', group: 'light', swatches: ['#fafbfd', '#e6eaf1', '#2563eb'] },
+  { id: 'cahier', name: 'Cahier', group: 'light', swatches: ['#f7f3eb', '#eee7d9', '#a65317'] },
+  { id: 'sage', name: 'Sage', group: 'light', swatches: ['#f2f7ef', '#e2eddc', '#237a4b'] },
+  { id: 'mist', name: 'Mist', group: 'light', swatches: ['#eff5f9', '#deebf1', '#0d7480'] },
+  { id: 'chalk', name: 'Chalk', group: 'light', swatches: ['#fbfbf8', '#efede6', '#b83a24'] },
+];
+
+const PALETTE_IDS = new Set(PALETTES.map((p) => p.id));
 
 const DEFAULT_UI = {
   chapterId: 'ch1',
@@ -13,7 +27,7 @@ const DEFAULT_UI = {
   rightTab: 'notes',
   canvasTab: 'plan',
   calcTab: 'simplexe',
-  split: 54,
+  split: 50,
 };
 
 const MODES = ['cours', 'split', 'atelier'];
@@ -41,20 +55,25 @@ function normalizeUi(raw) {
 export default function App() {
   const [storedUi, setStoredUi] = useStoredState('ui', DEFAULT_UI);
   const ui = useMemo(() => normalizeUi(storedUi), [storedUi]);
-  const [storedTheme, setStoredTheme] = useStoredState('theme', 'dark');
-  const theme = storedTheme === 'light' ? 'light' : 'dark';
+  const [storedPalette, setStoredPalette] = useStoredState('palette', () => {
+    const legacy = loadStored('theme', 'dark');
+    return legacy === 'light' ? 'daylight' : 'obsidian';
+  });
+  const paletteId = PALETTE_IDS.has(storedPalette) ? storedPalette : 'obsidian';
+  const paletteMeta = PALETTES.find((p) => p.id === paletteId) || PALETTES[0];
   const [rawProgress, setRawProgress] = useStoredState('progress', { completed: {}, visited: {} });
-  const [sidebarOpen, setSidebarOpen] = useState(() => (typeof window === 'undefined' ? true : window.innerWidth >= 1024));
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [pending, setPending] = useState(null);
   const [dragging, setDragging] = useState(false);
   const nonceRef = useRef(0);
-  const searchRef = useRef(null);
+  const searchOpenRef = useRef(null);
   const mainRef = useRef(null);
 
-  // Le thème doit être appliqué avant les effets des canvas (palette lue dans les variables CSS).
+  // Applique la palette avant les effets des canvas (qui lisent les variables CSS).
   useLayoutEffect(() => {
-    document.documentElement.dataset.theme = theme;
-  }, [theme]);
+    document.documentElement.dataset.palette = paletteId;
+    document.documentElement.dataset.theme = paletteMeta.group;
+  }, [paletteId, paletteMeta.group]);
 
   const progress = useMemo(() => ({
     completed: rawProgress?.completed && typeof rawProgress.completed === 'object' ? rawProgress.completed : {},
@@ -81,29 +100,28 @@ export default function App() {
     });
   }, [ui.chapterId, setRawProgress]);
 
-  // Raccourci « / » : focus sur la recherche globale
+  // Raccourcis clavier : « / » (recherche), « Ctrl+B » (tiroir programme), « Esc » (fermer)
   useEffect(() => {
     const onKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        setSidebarOpen((v) => !v);
+        return;
+      }
+      if (e.key === 'Escape' && sidebarOpen) {
+        setSidebarOpen(false);
+        return;
+      }
       if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
       const t = e.target;
       const tag = t?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || t?.isContentEditable) return;
       e.preventDefault();
-      searchRef.current?.focus();
-      searchRef.current?.select?.();
+      searchOpenRef.current?.();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
-
-  // Ferme le tiroir latéral quand la fenêtre passe en mode mobile
-  useEffect(() => {
-    const onResize = () => {
-      if (window.innerWidth < 1024) setSidebarOpen(false);
-    };
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
+  }, [sidebarOpen]);
 
   // Pendant le glissement du séparateur : pas de sélection de texte
   useEffect(() => {
@@ -118,17 +136,13 @@ export default function App() {
     };
   }, [dragging]);
 
-  const closeSidebarOnMobile = () => {
-    if (typeof window !== 'undefined' && window.innerWidth < 1024) setSidebarOpen(false);
-  };
-
   const selectChapter = (id) => {
     if (!getChapter(id)) return;
     updateUi((prev) => ({
       chapterId: id,
       mode: prev.mode === 'atelier' ? 'split' : prev.mode,
     }));
-    closeSidebarOnMobile();
+    setSidebarOpen(false);
   };
 
   const selectSection = (sec) => {
@@ -137,7 +151,7 @@ export default function App() {
       section: sec,
       mode: prev.mode === 'atelier' ? 'split' : prev.mode,
     }));
-    closeSidebarOnMobile();
+    setSidebarOpen(false);
   };
 
   const selectFromSearch = (chapterId, section) => {
@@ -147,7 +161,7 @@ export default function App() {
       section: SECTIONS.some((s) => s.id === section) ? section : prev.section,
       mode: prev.mode === 'atelier' ? 'split' : prev.mode,
     }));
-    closeSidebarOnMobile();
+    setSidebarOpen(false);
   };
 
   const toggleComplete = (id) => {
@@ -167,7 +181,6 @@ export default function App() {
 
   const consumePending = () => setPending(null);
 
-  // Ouvre l'atelier sur un outil précis et transmet la demande au composant concerné
   const openWorkspace = (req) => {
     if (!req || !req.target) return;
     nonceRef.current += 1;
@@ -185,18 +198,12 @@ export default function App() {
       }
       return next;
     });
-    closeSidebarOnMobile();
+    setSidebarOpen(false);
   };
 
   const changeMode = (mode) => {
     if (!MODES.includes(mode)) return;
     updateUi({ mode });
-  };
-
-  const toggleTheme = () => {
-    const next = theme === 'dark' ? 'light' : 'dark';
-    document.documentElement.dataset.theme = next;
-    setStoredTheme(next);
   };
 
   const startDrag = (e) => {
@@ -240,7 +247,7 @@ export default function App() {
   };
 
   const courseStyle = ui.mode === 'split'
-    ? { flex: `0 0 calc(${ui.split}% - 4px)`, width: `calc(${ui.split}% - 4px)` }
+    ? { flex: `0 0 calc(${ui.split}% - 3px)`, width: `calc(${ui.split}% - 3px)` }
     : { flex: '1 1 0%' };
   const workspaceStyle = { flex: '1 1 0%' };
 
@@ -250,35 +257,37 @@ export default function App() {
         chapter={chapter}
         completedCount={completedCount}
         totalChapters={CHAPTERS.length}
-        searchRef={searchRef}
+        searchOpenRef={searchOpenRef}
         onSelectSearch={selectFromSearch}
+        sidebarOpen={sidebarOpen}
         onToggleSidebar={() => setSidebarOpen((v) => !v)}
         mode={ui.mode}
         onModeChange={changeMode}
-        theme={theme}
-        onToggleTheme={toggleTheme}
+        paletteId={paletteId}
+        palettes={PALETTES}
+        onSelectPalette={setStoredPalette}
       />
 
       <div className="flex flex-1 min-h-0 min-w-0 relative">
         {sidebarOpen && (
-          <>
-            <div
-              className="sidebar-scrim"
-              onClick={() => setSidebarOpen(false)}
-              onPointerDown={(e) => e.preventDefault()}
-              aria-hidden="true"
-            />
-            <Sidebar
-              currentId={chapter.id}
-              section={ui.section}
-              completed={progress.completed}
-              onSelectChapter={selectChapter}
-              onSelectSection={selectSection}
-              onToggleComplete={toggleComplete}
-              onResetProgress={resetProgress}
-            />
-          </>
+          <div
+            className="sidebar-scrim"
+            onClick={() => setSidebarOpen(false)}
+            onPointerDown={(e) => e.preventDefault()}
+            aria-hidden="true"
+          />
         )}
+        <Sidebar
+          open={sidebarOpen}
+          onClose={() => setSidebarOpen(false)}
+          currentId={chapter.id}
+          section={ui.section}
+          completed={progress.completed}
+          onSelectChapter={selectChapter}
+          onSelectSection={selectSection}
+          onToggleComplete={toggleComplete}
+          onResetProgress={resetProgress}
+        />
 
         <main
           ref={mainRef}
@@ -312,7 +321,7 @@ export default function App() {
               tabIndex={0}
               onPointerDown={startDrag}
               onKeyDown={onSplitterKey}
-              title="Glisser pour redimensionner (ou utiliser les flèches gauche / droite)"
+              title="Glisser pour redimensionner (ou flèches gauche / droite)"
             >
               <span className="sr-only">Séparateur cours / atelier</span>
             </div>
@@ -331,7 +340,7 @@ export default function App() {
                 request={pending}
                 onConsumed={consumePending}
                 onDispatch={openWorkspace}
-                theme={theme}
+                theme={paletteId}
               />
             </section>
           )}
